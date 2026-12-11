@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#050B1A;--art:#FF2E4D;--vein:#2E8BFF;--cy:#00E5FF;--gold:#FFC857;--amber:#FF9A3C;--coral:#FF6B5A;--txt:#E8F1FF;--spd:1}
+:root{--bg:#050B1A;--art:#FF2E4D;--vein:#2E8BFF;--cy:#00E5FF;--gold:#FFC857;--amber:#FF9A3C;--coral:#FF6B5A;--txt:#E8F1FF;--spd:1;--bh:90px;--sth:82px}
+body.auto{--sth:0px}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html,body{height:100%;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;overflow:hidden}
@@ -30,9 +31,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #title.small h1{font-size:clamp(26px,4vw,56px)}
 #title.compact h1{font-size:clamp(22px,3.2vw,44px)}
 /* tarjeta de explicación */
-#story{display:flex;flex-direction:column;position:fixed;left:22px;bottom:100px;width:min(440px,calc(100vw - 44px));max-height:calc(100vh - 100px - 36vh);z-index:6;padding:16px 18px 14px;background:linear-gradient(160deg,rgba(10,22,48,.92),rgba(5,11,26,.94));border:1px solid rgba(0,229,255,.38);border-radius:14px;backdrop-filter:blur(12px);overflow:hidden;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s;box-shadow:0 8px 40px rgba(0,0,0,.45)}
+#story{display:flex;flex-direction:column;position:fixed;left:22px;bottom:calc(var(--bh) + var(--sth) + 10px);width:min(440px,calc(100vw - 44px));max-height:calc(100vh - var(--bh) - var(--sth) - 10px - 36vh);z-index:6;padding:16px 18px 14px;background:linear-gradient(160deg,rgba(10,22,48,.92),rgba(5,11,26,.94));border:1px solid rgba(0,229,255,.38);border-radius:14px;backdrop-filter:blur(12px);overflow:hidden;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s;box-shadow:0 8px 40px rgba(0,0,0,.45)}
 #story.in{opacity:1;transform:none}
-#story.hide,#story.in.hide{opacity:0;pointer-events:none;transform:translateX(-30px)}
+#story.hide,#story.in.hide{opacity:0;pointer-events:none;transform:translateX(-14px);transition:opacity .35s,transform .35s}
 #story .sh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #sTag{font:500 11px 'Space Grotesk';letter-spacing:.2em;color:var(--amber);text-transform:uppercase}
 #sMin{padding:2px 9px;font-size:15px;line-height:1.2}
@@ -42,20 +43,30 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #story.min #sBody{display:none}
 #sBody.more{-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);mask-image:linear-gradient(180deg,#000 72%,transparent)}
 #title.rest{opacity:0}
-#story .dots{display:flex;gap:6px;margin:6px 0 2px;flex-wrap:wrap}
-#story .dots b{width:18px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);cursor:pointer;transition:background .2s}
-#story .dots b.d{background:rgba(255,200,87,.55)}
-#story .dots b.a{background:var(--gold)}
+/* tira de cuadros de pasos */
+#steps{position:fixed;left:0;right:0;bottom:var(--bh);height:var(--sth);z-index:7;display:flex;gap:8px;align-items:stretch;overflow-x:auto;padding:4px 16px 6px;scrollbar-width:none;transition:opacity .35s}
+#steps::-webkit-scrollbar{display:none}
+body.auto #steps{display:none}
+body.det #steps{opacity:0;pointer-events:none}
+.sc{flex:0 0 auto;width:182px;display:flex;flex-direction:column;gap:2px;text-align:left;padding:7px 10px;background:rgba(5,11,26,.88);border-color:rgba(0,229,255,.35);font-family:'Space Grotesk',sans-serif;letter-spacing:.02em;overflow:hidden}
+.sc small{font:500 9.5px 'Space Grotesk';letter-spacing:.2em;color:var(--amber)}
+.sc b{font:600 12.5px 'Space Grotesk';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt)}
+.sc span{font:400 11px/1.3 Inter,sans-serif;color:#9fb3d4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;letter-spacing:0}
+.sc.done{border-color:rgba(255,200,87,.4)}
+.sc.act{border-color:var(--gold);background:rgba(255,200,87,.16)}
+.sc.act b{color:var(--gold)}
 #story .btns{flex:none;display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 /* panel de detalle */
-#panel{position:fixed;right:14px;top:214px;bottom:100px;width:min(400px,calc(100vw - 28px));z-index:6;padding:22px 22px;background:linear-gradient(160deg,rgba(10,22,48,.92),rgba(5,11,26,.94));border:1px solid rgba(255,200,87,.5);border-radius:14px;backdrop-filter:blur(14px);box-shadow:0 0 40px rgba(255,200,87,.1);transform:translateX(120%);opacity:0;transition:transform .6s cubic-bezier(.2,.9,.2,1),opacity .5s;overflow:auto}
-#panel.open{transform:none;opacity:1}
+#panel{position:fixed;right:14px;top:214px;bottom:100px;width:min(400px,calc(100vw - 28px));z-index:6;padding:22px 22px;background:linear-gradient(160deg,rgba(10,22,48,.92),rgba(5,11,26,.94));border:1px solid rgba(255,200,87,.5);border-radius:14px;backdrop-filter:blur(14px);box-shadow:0 0 40px rgba(255,200,87,.1);transform:translateX(26px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .5s cubic-bezier(.2,.9,.2,1) .1s,opacity .45s .1s,visibility 0s .6s;overflow:auto}
+#panel.open{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .5s cubic-bezier(.2,.9,.2,1) .12s,opacity .45s .12s,visibility 0s}
 #panel .tag{font:500 11px 'Space Grotesk';letter-spacing:.25em;color:var(--cy);text-transform:uppercase}
 #panel h2{font:700 clamp(28px,3.6vw,42px);line-height:1;margin:10px 0 14px;color:var(--gold);letter-spacing:-.02em}
 #panel h2 .ch{display:inline-block;opacity:0;transform:translateY(24px);animation:chin calc(.6s / var(--spd)) forwards}
 #panel h2 .sp{display:inline-block;width:.25em}
 @keyframes chin{to{opacity:1;transform:none}}
 #panel p{font-size:15px;line-height:1.6;color:#d6e4fb;margin-bottom:10px}
+#panel p.en{border-left:2px solid var(--amber);padding:4px 0 4px 10px;background:rgba(255,154,60,.08);border-radius:0 6px 6px 0}
+#panel p.en b{color:var(--amber)}
 #panel .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;flex:none}
 #panel.open{display:flex;flex-direction:column;overflow:hidden}
 #ptext{overflow:auto;min-height:0;flex:1 1 auto;padding-right:4px}
@@ -110,7 +121,10 @@ input[type=range]{accent-color:var(--gold);width:100%;height:22px;cursor:pointer
  #title{top:150px;left:12px;max-width:94vw}
  #title h1{font-size:clamp(24px,6.5vw,40px)}#title.small h1,#title.compact h1{font-size:clamp(20px,5.5vw,32px)}
  #title .num{font-size:11px}
- #story{left:10px;right:10px;width:auto;bottom:98px;max-height:30vh;padding:12px 14px}
+ :root{--bh:93px;--sth:78px}
+ #story .btns{gap:6px;margin-top:8px}#story .btns button{padding:7px 10px;font-size:12px;letter-spacing:.02em}
+ #story{left:10px;right:10px;width:auto;max-height:24vh;padding:12px 14px}
+ #steps{padding:3px 10px 5px;gap:7px}.sc{width:150px;padding:6px 9px}
  #sBody p{font-size:13.5px;line-height:1.5}
  #panel{top:auto;bottom:98px;height:auto;max-height:40vh;right:10px;left:10px;width:auto;padding:16px 16px}
  #ctrl.col{left:auto;right:10px;top:8px;padding:4px 12px}
@@ -133,7 +147,7 @@ input[type=range]{accent-color:var(--gold);width:100%;height:22px;cursor:pointer
 <aside id="ctrl" aria-label="Controles">
  <div class="hd" id="ctrlH"><span>CONTROLES</span><span id="ctrlCh">▾</span></div>
  <div class="bd">
-  <div class="row"><label class="t" for="swStep">Paso a paso</label><span class="sw"><input type="checkbox" id="swStep"><i></i></span></div>
+  <div class="row"><label class="t" for="swAuto">Automático</label><span class="sw"><input type="checkbox" id="swAuto"><i></i></span></div>
   <div class="row"><label class="t" for="swLbl">Etiquetas</label><span class="sw"><input type="checkbox" id="swLbl" checked><i></i></span></div>
   <div class="row full spdrow"><label class="t" for="spd">Velocidad</label><span id="spdTxt">Normal 1×</span><input type="range" id="spd" min="0.25" max="2" step="0.05" value="1" aria-label="Velocidad de animación"></div>
   <div class="row full" id="rowExp" hidden><span>Capas del riñón</span><button id="btnExp" class="gold" style="padding:6px 10px">Separar capas</button></div>
@@ -141,8 +155,9 @@ input[type=range]{accent-color:var(--gold);width:100%;height:22px;cursor:pointer
  </div>
 </aside>
 <button id="back" class="gold">← Volver</button>
-<section id="story" aria-live="polite"><div class="sh"><span id="sTag"></span><button id="sMin" title="Mostrar u ocultar el texto" aria-label="Mostrar u ocultar el texto">–</button></div><h3 id="sTitle"></h3><div id="sBody"></div><div class="dots" id="sDots"></div><div class="btns" id="sBtns"></div></section>
+<section id="story" aria-live="polite"><div class="sh"><span id="sTag"></span><button id="sMin" title="Mostrar u ocultar el texto" aria-label="Mostrar u ocultar el texto">–</button></div><h3 id="sTitle"></h3><div id="sBody"></div><div class="btns" id="sBtns"></div></section>
 <aside id="panel" aria-live="polite"><div class="tag"></div><h2></h2><div id="ptext"></div><div class="btns"></div></aside>
+<div id="steps" aria-label="Pasos del capítulo"></div>
 <nav id="bar"><button id="play" class="gold">▶ Auto</button><div id="chs"></div></nav>
 <div id="intro"><h1>El sistema<br><em>renal</em></h1><p>Cargando el recorrido 3D…</p><button id="start" class="gold" style="display:none">Entrar al recorrido</button></div>
 <div id="err"><div><h2>No se pudo iniciar la escena 3D</h2><p style="margin-top:10px;color:#8fa6c9">Revisa tu conexión (se cargan Three.js y las fuentes desde internet) y que tu navegador tenga WebGL.</p></div></div>
@@ -160,13 +175,14 @@ const $=s=>document.querySelector(s);
 const C={bg:0x050B1A,art:0xFF2E4D,vein:0x2E8BFF,cy:0x00E5FF,gold:0xFFC857,amber:0xFF9A3C,coral:0xFF6B5A};
 let s_=7;const rnd=()=>(s_=(s_*16807)%2147483647)/2147483647;
 let spd=1;            // velocidad global (0.25 a 2)
-let labelsOn=true,stepMode=false;
+let labelsOn=true;
 
 /* ---------- render base ---------- */
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'});}
 catch(e){$('#err').style.display='flex';$('#intro').style.display='none';throw e;}
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+const MOB=matchMedia('(pointer:coarse)').matches||innerWidth<=900;
+renderer.setPixelRatio(Math.min(devicePixelRatio,MOB?1.5:1.75));
 renderer.setSize(innerWidth,innerHeight);
 const scene=new THREE.Scene();scene.background=new THREE.Color(C.bg);
 scene.fog=new THREE.FogExp2(C.bg,0.010);
@@ -182,26 +198,27 @@ const dl=new THREE.DirectionalLight(0xffffff,2.4);dl.position.set(6,9,12);scene.
 const dl2=new THREE.DirectionalLight(0x5aa8ff,.9);dl2.position.set(-8,-4,-6);scene.add(dl2);
 
 /* ---------- materiales ---------- */
-const VS=`varying vec3 vN;varying vec3 vV;varying vec2 vUv;varying vec3 vW;
-void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*mv;}`;
-const FS=`uniform vec3 uColor;uniform vec3 uGold;uniform float uHi,uOpacity,uPower,uPulse,uCore,uReveal,uTime;
-varying vec3 vN;varying vec3 vV;varying vec2 vUv;varying vec3 vW;
+const VS=`varying vec3 vN;varying vec3 vV;varying vec2 vUv;varying vec3 vW;varying float vD;
+void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);vD=-mv.z;vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*mv;}`;
+const FS=`uniform vec3 uColor;uniform vec3 uGold;uniform float uHi,uOpacity,uPower,uPulse,uCore,uReveal,uTime,uDim;
+varying vec3 vN;varying vec3 vV;varying vec2 vUv;varying vec3 vW;varying float vD;
 void main(){
  float fr=pow(1.-abs(dot(normalize(vN),normalize(vV))),uPower);
  float band=smoothstep(.9,1.,fract(vUv.x*4.-uTime*.55))*uPulse;
  float scan=pow(max(0.,1.-abs(fract(vW.y*.25-uTime*.1)-.5)*22.),2.)*.25;
  vec3 col=mix(uColor,uGold,uHi);
- float a=(uCore+fr*.9+band+scan)*uOpacity*uReveal+uHi*.12*uReveal;
- gl_FragColor=vec4(col*(.4+fr*1.0+band*1.2+scan*.6+uHi*.7),clamp(a,0.,1.));}`;
+ float a=(uCore+fr*.9+band+scan)*uOpacity*uReveal+uHi*.06*uReveal;
+ a*=uDim*smoothstep(.5,1.6,vD);
+ gl_FragColor=vec4(col*(.4+fr*1.0+band*1.2+scan*.6+uHi*.35),clamp(a,0.,1.));}`;
 function holo(color,o={}){
  const m=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
- uniforms:{uColor:{value:new THREE.Color(color)},uGold:{value:new THREE.Color(C.gold)},uHi:{value:0},uOpacity:{value:o.opacity??.6},uPower:{value:o.power??2.2},uPulse:{value:o.pulse??.2},uCore:{value:o.core??.14},uReveal:{value:1},uTime:timeU}});
+ uniforms:{uColor:{value:new THREE.Color(color)},uGold:{value:new THREE.Color(C.gold)},uHi:{value:0},uOpacity:{value:o.opacity??.6},uPower:{value:o.power??2.2},uPulse:{value:o.pulse??.2},uCore:{value:o.core??.14},uReveal:{value:1},uDim:{value:1},uTime:timeU}});
  m.userData.base=new THREE.Color(color);return m;}
 // relleno oscuro (cuerpo) para que se lean las formas
 function fillMat(color,op){const c=new THREE.Color(color);
  const m=new THREE.MeshStandardMaterial({color:c.clone().multiplyScalar(.36),emissive:c.clone().multiplyScalar(.07),roughness:.5,metalness:.15,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide});
  m.userData.base=op;m.userData.e0=m.emissive.clone();return m;}
-const GOLDE=new THREE.Color(C.gold).multiplyScalar(.16);
+const GOLDE=new THREE.Color(C.gold).multiplyScalar(.08);
 function glowTex(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);}
 const GT=glowTex();
 
@@ -211,7 +228,7 @@ function station(name,x){const g=new THREE.Group();g.position.set(x,0,0);scene.a
 const ST={main:station('main',0),K:station('K',40),N:station('N',80),F:station('F',120),H:station('H',160),A:station('A',200),P:station('P',240)};
 function part(key,st,objs,info,lbl,kn){
  objs=[].concat(objs);
- const p=parts[key]||(parts[key]={key,st,objs:[],info,hi:0,hiT:0});
+ const p=parts[key]||(parts[key]={key,st,objs:[],info,hi:0,hiT:0,dim:1});
  p.info=info||p.info;p.st=st;if(kn){p.kn=kn;p.grp=Kg[kn];}
  for(const o of objs){p.objs.push(o);o.userData.key=key;pickables.push(o);}
  if(lbl){const d=document.createElement('div');d.className='lbl';d.textContent=lbl;d.style.opacity=0;labelsEl.appendChild(d);p.lbl=d;}
@@ -228,7 +245,7 @@ function tube(pts,r,color,st,o={}){
  const m=mesh(new THREE.TubeGeometry(curve,o.seg??80,r,10,false),mat,st,null,null,{parent:o.parent,fop:.85});
  m.userData.curve=curve;return m;}
 const glows=[];
-function glow(st,pos,color,scale,op=.8){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GT,color,transparent:true,opacity:op*.3,blending:THREE.AdditiveBlending,depthWrite:false}));sp.position.copy(pos);sp.scale.setScalar(scale*.7);sp.renderOrder=3;st.g.add(sp);sp.userData.pulse=Math.random()*6;sp.userData.s0=scale*.7;glows.push(sp);return sp;}
+function glow(st,pos,color,scale,op=.8){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GT,color,transparent:true,opacity:op*.3,blending:THREE.AdditiveBlending,depthWrite:false}));sp.position.copy(pos);sp.scale.setScalar(scale*.7);sp.renderOrder=3;st.g.add(sp);sp.userData.o0=op*.3;sp.userData.pulse=Math.random()*6;sp.userData.s0=scale*.7;glows.push(sp);return sp;}
 function curveOf(m){return m.userData.curve;}
 
 /* ---------- flujos de partículas (ambiente) ---------- */
@@ -293,7 +310,9 @@ const vej=mesh(new THREE.SphereGeometry(1,40,28),holo(C.amber,{opacity:.65,core:
 glow(M,new THREE.Vector3(0,-4.95,.4),C.amber,2.4,.35);
 part('vejiga',M,vej,{tag:'Vía urinaria',t:'Vejiga',txt:['Un saco de músculo liso que almacena la orina hasta que la sacamos.','Se estira al llenarse y se contrae al vaciarse.'],go:'vias',goTxt:'Ver vías urinarias →'},'Vejiga');
 const ure=tube([[0,-5.7,.4],[0,-6.3,.45],[0,-7,.5]],.1,C.amber,M);
+const LA=(k,st,x,y,z)=>{if(parts[k])parts[k].lp0=new THREE.Vector3(x+ST[st].x,y,z);};
 part('uretra',M,ure,{tag:'Vía urinaria',t:'Uretra',txt:['El tubo final que saca la orina al exterior.','Es más corta en la mujer: por eso sus infecciones urinarias y el sondaje son más frecuentes.']},'Uretra');
+{const q=curveOf(urR).getPointAt(.5);LA('ureteres','main',q.x,q.y+.1,q.z);}LA('uretra','main',0,-6.95,.5);
 flow(curveOf(aorta),M,C.art,22,.12,.2);flow(curveOf(aortaB),M,C.art,8,.1,.16);
 flow(curveOf(cava),M,C.vein,22,-.1,.22);flow(curveOf(cavaB),M,C.vein,8,-.09,.18);
 flow(curveOf(raR),M,C.art,6,.15,.14);flow(curveOf(raL),M,C.art,6,.15,.14);
@@ -345,8 +364,8 @@ part('ureterK',K,kur,{tag:'Vía urinaria',t:'Uréter',txt:['Sale por el hilio y 
 const kar=tube([[-6,2.6,0],[-4.4,1.7,0],[-2.8,.9,0],[-1.45,.5,0]],.15,C.art,K,{parent:Kg.hil});
 const kvn=tube([[-1.45,-.5,.2],[-2.8,-1,.2],[-4.4,-1.9,.2],[-6,-2.8,.2]],.19,C.vein,K,{parent:Kg.hil});
 part('hilio',K,[kar,kvn],{tag:'Puerta del riñón',t:'Hilio renal',txt:['La “puerta” del riñón.','Por el hilio entra la arteria renal (roja) y salen la vena renal (azul) y el uréter.']},'Hilio','hil');
+LA('capsula','K',-.2,3.75,.3);LA('corteza','K',1.9,1.6,.3);LA('piramides','K',1.1,0,.3);LA('papilas','K',.31,-.71,.3);LA('columnas','K',-.9,1.9,.3);LA('calicesMenores','K',.12,.52,.3);LA('calicesMayores','K',-.96,.6,.3);LA('pelvis','K',-1.5,-.3,.3);LA('ureterK','K',-2.8,-4.2,0);LA('hilio','K',-4.4,1.75,0);
 flow(curveOf(kar),K,C.art,10,.12,.2,Kg.hil);flow(curveOf(kvn),K,C.vein,10,-.1,.22,Kg.hil);flow(curveOf(kur),K,C.gold,10,.06,.16,Kg.cal);
-glow(K,new THREE.Vector3(0,0,0),C.amber,8,.3);
 // recorrido papila → cáliz → pelvis → uréter (para el paso a paso)
 const kPath=(()=>{const p=pyd[3];const A=S0.clone().add(p.d.clone().multiplyScalar(p.r*.8)),B=S0.clone().add(p.d.clone().multiplyScalar(p.r*.42-.05));
  return new THREE.CatmullRomCurve3([A,B,cupPos[3],new THREE.Vector3(-.6,.05,0),new THREE.Vector3(-1.3,0,0),new THREE.Vector3(-1.5,-.8,0),new THREE.Vector3(-2.4,-2.2,0),new THREE.Vector3(-2.8,-4.2,0),new THREE.Vector3(-2.8,-6,0)],false,'catmullrom',.3);})();
@@ -355,8 +374,6 @@ const kPath=(()=>{const p=pyd[3];const A=S0.clone().add(p.d.clone().multiplyScal
    ESTACIÓN N: nefrona
    ===================================================== */
 const N=ST.N;
-mesh(new THREE.PlaneGeometry(16,6.4),holo(C.coral,{opacity:.1,core:.5,power:1}),N,new THREE.Vector3(-1,3.1,-1.2),null,{fill:false});
-mesh(new THREE.PlaneGeometry(16,6.4),holo(C.amber,{opacity:.08,core:.5,power:1}),N,new THREE.Vector3(-1,-3.3,-1.2),null,{fill:false});
 const glomPts=[];for(let i=0;i<26;i++){const u=i/25*Math.PI*6,r=.45+.15*Math.sin(i*1.7);glomPts.push([-3.6+Math.cos(u)*r*Math.cos(i*.7),3.2+Math.sin(u)*r,Math.sin(i*1.3)*.4]);}
 const glom=tube(glomPts,.07,C.art,N,{seg:200,opacity:.9});
 const gcap=mesh(new THREE.SphereGeometry(.95,32,24,0,Math.PI*2,0,Math.PI*.82),holo(C.cy,{opacity:.45,power:2,core:.1}),N,new THREE.Vector3(-3.6,3.2,0),C.cy,{fop:.3});gcap.rotation.set(0,0,-Math.PI/2.2);
@@ -470,6 +487,71 @@ node2('erc',[-6,-5,0],C.coral,'Enfermedad renal crónica','ERC',['Daño renal o 
 node2('kK',[-1.5,-5,0],C.art,'Electrolito','Potasio',['Normal: 3.5–5.0 mEq/L. Rango estrecho: cambia el ritmo del corazón.','Hiperpotasemia (mayor de 5.0; grave si pasa de 6.0): debilidad, arritmias, onda T alta y picuda. Es una urgencia: se avisa de inmediato.','El KCl se administra diluido y con bomba, nunca en bolo: puede causar paro cardíaco.'],'Potasio 3.5–5.0');
 node2('diu',[3,-5,0],C.cy,'Vigilancia de enfermería','Diuresis',['Normal: 0.5–1 mL/kg/h. Oliguria: menos de 0.5 mL/kg/h (o menos de 400 mL al día). Anuria: menos de 100 mL al día.','Ejemplo: un adulto de 70 kg necesita al menos 0.5 × 70 = 35 mL/h.','Se vigila también balance hídrico, peso diario, creatinina y signos como edema o presión alta.'],'Diuresis mínima 0.5 mL/kg/h');
 
+/* ---------- explicaciones ampliadas al tocar una parte ---------- */
+const EN='Para enfermería:';
+const KT=['Qué es: uno de los dos órganos con forma de frijol, del tamaño de un puño (unos 11 cm), a cada lado de la columna y detrás del peritoneo.','Qué hace: filtra la sangre y fabrica la orina. Cada día filtra unos 180 L de plasma, recupera cerca del 99 % y elimina solo 1–2 L de orina.','Cómo: la sangre llega por la arteria renal, se filtra en millones de nefronas y regresa limpia por la vena renal. Lo que sobra sale como orina por el uréter.','Además elimina urea y creatinina, regula agua, sodio, potasio, calcio y pH, ayuda a controlar la presión, fabrica eritropoyetina y activa la vitamina D.',EN+' recibe 20–25 % del gasto cardíaco, así que si cae la presión baja la diuresis. Vigila diuresis (mínimo 0.5 mL/kg/h), balance hídrico, peso diario y creatinina.'];
+const SUP=['Qué es: una glándula endocrina pequeña, como un sombrerito sobre cada riñón.','Qué hace: su corteza libera aldosterona. Esta hormona hace que el riñón reabsorba sodio (el agua lo sigue) y secrete potasio.','Cómo: cuando baja la presión, la angiotensina II le indica que libere aldosterona. Resultado: sube el volumen de sangre y baja el potasio.','También produce cortisol y, en su médula, adrenalina.',EN+' menos aldosterona significa pérdida de sodio y potasio alto; más aldosterona, retención de líquido y potasio bajo. Por eso se vigilan presión y potasio.'];
+const EXTRA={
+kidneyR:KT,kidneyL:KT,supraR:SUP,supraL:SUP,
+aorta:['Qué es: la arteria más grande del cuerpo. Baja por el abdomen con sangre oxigenada.','Qué hace: de ella salen las arterias renales, que llevan la sangre a filtrar.','Los riñones reciben cerca de 20–25 % del gasto cardíaco: son órganos que se dedican a filtrar sangre.',EN+' una presión arterial baja o un choque reduce el flujo a los riñones y la diuresis. Por eso se cuenta la orina en pacientes graves.'],
+cava:['Qué es: la vena grande que recoge la sangre de la parte baja del cuerpo y la regresa al corazón.','Qué hace: aquí desemboca la vena renal, que trae la sangre ya filtrada y limpia.','Cómo: la sangre pasa por el riñón, se limpia y vuelve a la circulación por esta vena.',EN+' en la sobrecarga de líquidos (por ejemplo en la enfermedad renal) sube el volumen de sangre: se vigilan peso diario, edema y presión arterial.'],
+arteriaRenal:['Qué es: el vaso que lleva sangre de la aorta a cada riñón. Entra por el hilio.','Qué hace: dentro del riñón se ramifica en vasos cada vez más pequeños (segmentarias, interlobares, arcuatas e interlobulares) hasta la arteriola aferente de cada nefrona.','Cómo: así la sangre llega a un millón de filtros en cada riñón con presión suficiente.',EN+' si la arteria renal se estrecha, el riñón recibe poca sangre y puede subir la presión arterial.'],
+venaRenal:['Qué es: el vaso que saca la sangre limpia del riñón y la lleva a la vena cava.','Qué hace: junto con la arteria renal y el uréter atraviesa el hilio, la “puerta” del riñón.','Cómo: recoge la sangre de los capilares peritubulares, que ya recuperaron lo útil y entregaron lo que sobra.',EN+' en el paciente en diálisis, la fístula y los accesos vasculares se cuidan para que la sangre pueda salir y volver al filtro artificial.'],
+ureteres:['Qué es: dos tubos musculares que llevan la orina del riñón a la vejiga (unos 25–30 cm).','Qué hace: empujan la orina; no cae sola por gravedad.','Cómo: su pared se contrae en ondas (peristalsis) y manda la orina hacia abajo en chorritos.','Si hay un cálculo, el uréter se contrae y duele mucho (cólico renal). Los cálculos suelen atorarse en los puntos más estrechos.',EN+' ante dolor en el flanco o poca orina, pensar en obstrucción (causa posrenal) y avisar. Anotar color y cantidad de la orina.'],
+vejiga:['Qué es: un saco de músculo liso que almacena la orina.','Qué hace: se estira al llenarse (cabe unos 400–600 mL) y se contrae al vaciarse.','Cómo: al llenarse unos 200–300 mL, sus receptores avisan al cerebro y aparecen las ganas de orinar.',EN+' en un paciente con sonda, vigilar que la bolsa drene bien y la sonda no esté acodada. Una vejiga llena sin orinar (retención) causa dolor y distensión bajo el ombligo.'],
+uretra:['Qué es: el tubo final que saca la orina al exterior.','Qué hace: es la salida de la vejiga. Es corta en la mujer (unos 4 cm) y larga en el hombre (unos 18–20 cm).','Por eso las infecciones urinarias y el sondaje son más frecuentes en la mujer: las bacterias llegan antes a la vejiga.',EN+' en el sondaje se usa técnica estéril y se mantiene el sistema cerrado, para evitar infecciones.'],
+capsula:['Qué es: una funda fibrosa fina que envuelve el riñón. Es la capa más externa.','Qué hace: lo protege, le da su forma y lo separa de los órganos de alrededor.','Alrededor hay además grasa que lo amortigua.','Si el riñón se inflama, la cápsula se estira y puede dar dolor en el costado.'],
+corteza:['Qué es: la capa externa del riñón, justo debajo de la cápsula.','Qué hace: aquí están los corpúsculos renales (glomérulo y cápsula de Bowman, los filtros) y los túbulos contorneados.','Cómo: casi toda la filtración y mucha de la reabsorción pasan en la corteza.',EN+' cuando la corteza se daña (por ejemplo, glomerulonefritis), pueden aparecer proteínas o sangre en la orina y edema.'],
+piramides:['Qué es: la médula, la capa interna. Tiene forma de pirámides (unas 8 a 18 por riñón).','Qué hace: dentro van las asas de Henle y los conductos colectores.','Cómo: la médula se vuelve más “salada” hacia la papila (de ~300 a ~1 200 mOsm/L). Así, con ADH, se puede concentrar la orina.'],
+papilas:['Qué es: la punta de cada pirámide.','Qué hace: de ahí gotea la orina que traen los conductos colectores.','Cómo: cada papila encaja en un cáliz menor, que recoge esas gotas.','Es la puerta de salida del riñón “fabricante” hacia las vías que solo conducen la orina.'],
+columnas:['Qué son: tiras de corteza que se meten entre las pirámides, casi hasta la pelvis.','Qué hacen: por ellas pasan vasos sanguíneos que llevan sangre al interior del riñón.','Así la corteza y la médula quedan bien nutridas y conectadas.'],
+calicesMenores:['Qué son: pequeñas copas que recogen la orina de las papilas.','Qué hacen: cada papila encaja en un cáliz menor.','Cómo: varios cálices menores se unen en un cáliz mayor.','Aquí ya no se modifica la orina: solo se conduce.'],
+calicesMayores:['Qué son: 2 o 3 conductos más anchos que reúnen la orina de varios cálices menores.','Qué hacen: la llevan hacia la pelvis renal.','Cómo: es un sistema en forma de ramas: papilas, cálices menores, cálices mayores y pelvis.',EN+' un cálculo puede quedar atorado en estas vías y bloquear el paso de la orina.'],
+pelvis:['Qué es: un espacio con forma de embudo que reúne la orina de todos los cálices.','Qué hace: la lleva al uréter.','Cómo: se continúa con el uréter justo donde este sale del hilio.',EN+' si la orina no puede salir, la pelvis se dilata (hidronefrosis). Dolor en el costado y poca orina son señales de aviso.'],
+ureterK:['Qué es: el comienzo del uréter, que sale por el hilio.','Qué hace: baja hasta la vejiga.','Cómo: su pared se contrae en ondas (peristalsis) para empujar la orina.',EN+' una obstrucción del uréter es causa posrenal de lesión renal aguda.'],
+hilio:['Qué es: la “puerta” del riñón, la hendidura de su borde interno.','Qué pasa por aquí: entra la arteria renal (roja) y salen la vena renal (azul) y el uréter.','Así el riñón recibe sangre para filtrar y manda fuera la sangre limpia y la orina.'],
+glomerulo:['Qué es: un ovillo de capilares dentro de la cápsula de Bowman.','Qué hace: es el filtro. La sangre pasa a presión y el plasma se “cuela” hacia la cápsula.','Cómo: pasan agua, sales, glucosa y urea. No pasan las células ni las proteínas grandes, como la albúmina.','Es la primera de las dos redes de capilares de la nefrona: presión alta para filtrar.',EN+' proteínas (espuma) o sangre en la orina indican que el filtro está dañado. Avisar.'],
+bowman:['Qué es: la copa que rodea al glomérulo.','Qué hace: recoge el líquido filtrado.','Cómo: glomérulo y cápsula forman el corpúsculo renal. Lo que cae aquí todavía no es orina: falta reabsorber y secretar.','De aquí el filtrado pasa al túbulo contorneado proximal.'],
+aferente:['Qué es: la arteriola que trae la sangre al glomérulo. Es más ancha que la eferente.','Qué hace: regula cuánta sangre entra a filtrarse.','Cómo: si se cierra, baja la presión del glomérulo y baja la filtración.',EN+' los AINE (ibuprofeno, ketorolaco) la cierran y bajan la filtración: se pregunta siempre por antiinflamatorios.'],
+eferente:['Qué es: la arteriola que saca la sangre del glomérulo. Es más estrecha.','Qué hace: esa estrechez mantiene alta la presión dentro del glomérulo, y así sigue filtrando.','Cómo: después la sangre se reparte en los capilares peritubulares.',EN+' algunos medicamentos para la presión (IECA y ARA II) dilatan la eferente y bajan la presión del glomérulo: se vigilan potasio y creatinina.'],
+tcp:['Qué es: el primer tramo del tubo de la nefrona, en la corteza.','Qué hace: es el gran recuperador. Reabsorbe cerca del 65 % del sodio y del agua, toda la glucosa y los aminoácidos, y casi todo el bicarbonato.','Cómo: lo que reabsorbe pasa a los capilares peritubulares y regresa a la sangre.','Si la glucosa en sangre pasa de ~180 mg/dL, no alcanza a recuperarla y aparece en la orina (glucosuria).',EN+' en un paciente con diabetes y glucosa alta, orinará mucho y puede deshidratarse.'],
+henle:['Qué es: un tubo en forma de U que se hunde en la médula.','Qué hace: crea el gradiente salado que permite concentrar la orina.','Cómo: la rama descendente deja salir agua; la ascendente deja salir sodio y cloro, pero no agua.','Reabsorbe cerca del 25 % del sodio filtrado.',EN+' la furosemida (diurético) actúa en la rama ascendente: se pierde sodio y agua, y también potasio. Vigilar diuresis, peso y potasio.'],
+tcd:['Qué es: el tramo del tubo que sigue al asa de Henle, en la corteza.','Qué hace: ajuste fino. Reabsorbe sodio y calcio, y secreta potasio e hidrógeno.','Cómo: pasa pegado al glomérulo (aparato yuxtaglomerular), donde la mácula densa mide el sodio.','Reabsorbe cerca del 5 % del sodio filtrado (ajustable).'],
+colector:['Qué es: el conducto que recibe el líquido de varias nefronas y baja por la médula.','Qué hace: decide cuánta agua se devuelve a la sangre.','Cómo: con ADH deja salir agua y la orina sale concentrada y escasa; sin ADH sale abundante y clara. Con aldosterona reabsorbe sodio y secreta potasio.','También secreta H⁺. Aquí se decide la orina final.',EN+' la orina muy escasa y oscura sugiere ADH alta (deshidratación); la muy abundante y clara, falta de ADH.'],
+jg:['Qué es: el aparato yuxtaglomerular, donde el túbulo distal toca al glomérulo.','Qué hace: la mácula densa (en el túbulo) mide el sodio. Las células yuxtaglomerulares (en la aferente) fabrican renina.','Cómo: cuando baja la presión, liberan renina y arranca el sistema renina–angiotensina–aldosterona.',EN+' los medicamentos que frenan este sistema (IECA, ARA II) bajan la presión; se vigilan presión, potasio y creatinina.'],
+peri:['Qué son: la segunda red de capilares de la nefrona, que rodea los túbulos. Es de presión baja.','Qué hacen: aquí regresa a la sangre lo que se reabsorbe: agua, sodio, glucosa…','Cómo: también de aquí sale lo que se secreta hacia el túbulo, como H⁺, K⁺ y muchos fármacos.',EN+' un riñón enfermo retiene fármacos; por eso se ajustan algunas dosis.'],
+barrera0:['Qué es: la primera capa de la barrera de filtración, la pared del capilar.','Qué hace: tiene muchos poros: pasan agua y solutos pequeños.','Las células de la sangre no caben por los poros.'],
+barrera1:['Qué es: una malla gelatinosa en el medio, la segunda capa.','Qué hace: frena las proteínas grandes, como la albúmina.','Si se daña, las proteínas se escapan a la orina (proteinuria).',EN+' orina con mucha espuma o hinchazón de párpados y piernas puede indicar pérdida de proteínas.'],
+barrera2:['Qué es: la tercera capa, hecha de células con “pies”: los podocitos.','Qué hace: sus pies dejan hendiduras muy estrechas. Es la última barrera antes de la cápsula de Bowman.','Cómo: junto con las otras dos capas deja pasar agua y solutos, pero no proteínas ni células.'],
+pGlom:['Qué es: la presión de la sangre dentro del glomérulo: 55 mmHg.','Qué hace: empuja el plasma hacia afuera. Es la fuerza que favorece filtrar.','Cómo: es alta porque la arteriola eferente es estrecha.',EN+' si la presión arterial baja mucho, esta presión cae y se filtra menos: baja la orina.'],
+pCaps:['Qué es: la presión del líquido que ya está dentro de la cápsula de Bowman: 15 mmHg.','Qué hace: frena la filtración, porque empuja en sentido contrario.','Cómo: suma con la presión oncótica (30 mmHg) para dar 45 mmHg en contra.',EN+' una obstrucción de las vías urinarias sube esta presión y baja la filtración.'],
+pOnc:['Qué es: la presión oncótica de las proteínas de la sangre: 30 mmHg.','Qué hace: las proteínas “jalan” el agua y la retienen en el capilar.','Cómo: frena la filtración. Presión neta = 55 − (15 + 30) = 10 mmHg a favor de filtrar.'],
+tfg:['Qué es: la tasa de filtración glomerular: el volumen que se filtra por minuto, ≈ 125 mL/min.','Cómo se calcula: 125 × 1 440 min ≈ 180 L al día. Presión neta = 55 − (15 + 30) = 10 mmHg.','Si baja la presión de la sangre, baja la TFG y baja la orina.',EN+' una TFG menor de 60 mL/min por 3 meses o más sugiere enfermedad renal crónica. Se sigue con creatinina y diuresis.'],
+auto:['Qué es: la autorregulación del riñón.','Qué hace: mantiene la TFG casi constante aunque la presión arterial cambie dentro de un rango amplio.','Cómo: las arteriolas se cierran o se abren según la presión. Por debajo de ese rango, la filtración cae.',EN+' si la presión arterial cae por debajo de ese rango (choque, hemorragia), baja la filtración y baja la orina: vigilar presión arterial y diuresis.'],
+hBaja:['Qué es: el punto de partida del sistema.','Qué pasa: baja la presión arterial o llega poco sodio al riñón, y el riñón lo detecta.','Cómo: el aparato yuxtaglomerular responde liberando renina (paso 1).',EN+' hemorragia, deshidratación o vómitos intensos pueden activar este sistema. Vigilar presión, pulso y diuresis.'],
+hRenina:['Qué es: una enzima que liberan las células yuxtaglomerulares del riñón.','Qué hace: es la que inicia toda la cadena.','Cómo: ayuda a formar angiotensina I a partir de una proteína del hígado (angiotensinógeno).'],
+hAng:['Qué es: la hormona activa del sistema.','Cómo se forma: la renina ayuda a formar angiotensina I; la ECA, en el pulmón, la convierte en angiotensina II.','Qué hace: aprieta los vasos, libera aldosterona y ADH, y da sed.',EN+' los IECA bloquean la ECA y bajan la presión. Se vigilan presión, potasio y creatinina; pueden causar tos seca.'],
+hVas:['Qué es: la contracción de los vasos sanguíneos.','Qué hace: la angiotensina II aprieta los vasos. La presión sube enseguida.','Es la respuesta rápida del sistema, mientras la aldosterona actúa más despacio.'],
+hAld:['Qué es: una hormona de la corteza suprarrenal.','Qué hace: actúa en el túbulo distal final y el colector: reabsorbe sodio (el agua lo sigue) y secreta potasio.','Resultado: sube el volumen de sangre y baja el potasio.',EN+' con poca aldosterona hay pérdida de sodio y potasio alto; con mucha, retención de líquido y potasio bajo.'],
+hSube:['Qué es: el resultado de la cadena.','Qué pasa: más volumen y vasos apretados hacen que la presión arterial suba y el riñón vuelva a recibir sangre.','La angiotensina II también libera ADH y da sed.','Cuando el volumen es suficiente, el corazón libera ANP y BNP, que frenan el sistema.'],
+hADH:['Qué es: una hormona que libera la hipófisis posterior.','Cuándo: cuando sube la osmolaridad o baja el volumen (por ejemplo, en la deshidratación).','Qué hace: el colector devuelve más agua a la sangre: orina concentrada y poca. Sin ADH (diabetes insípida), orina abundante y diluida.',EN+' un paciente deshidratado orina poco y oscuro; en la diabetes insípida orina mucho y puede deshidratarse rápido.'],
+hANP:['Qué son: hormonas que libera el corazón cuando hay exceso de volumen.','Qué hacen: eliminan sodio y agua y frenan renina, aldosterona y ADH.','Son el “freno” del sistema: bajan el volumen y la presión.',EN+' en la insuficiencia cardíaca hay exceso de volumen: se vigilan peso diario, edema y balance hídrico.'],
+hEPO:['Qué es: la eritropoyetina, una hormona del riñón.','Qué hace: el riñón la fabrica cuando detecta poco oxígeno. Estimula a la médula ósea para hacer glóbulos rojos.','Si el riñón falla, se fabrica menos EPO y aparece anemia.',EN+' en la enfermedad renal crónica el cansancio y la palidez pueden venir de la anemia.'],
+hVD:['Qué es: la vitamina D activa (calcitriol).','Qué hace: el riñón activa la vitamina D. Así el intestino absorbe calcio y el hueso se mantiene fuerte.','Si el riñón falla: calcio bajo y huesos débiles.',EN+' la hipocalcemia da hormigueo, calambres y tetania (valor normal: 8.5–10.5 mg/dL).'],
+ph0:['Qué es: la acidosis. El pH de la sangre baja de 7.35.','Respiratoria: sube el pCO₂ (asma grave, EPOC, hipoventilación).','Metabólica: baja el HCO₃⁻ (diarrea, cetoacidosis, enfermedad renal crónica).',EN+' vigilar la frecuencia respiratoria y el estado de conciencia, y la gasometría.'],
+ph1:['Qué es: el rango normal de pH de la sangre: 7.35 a 7.45.','Valores normales: pCO₂ 35–45 mmHg y HCO₃⁻ 22–26 mEq/L.','Cómo se mantiene: el pulmón controla el CO₂ (ácido) y responde en minutos. El riñón elimina H⁺ y reabsorbe HCO₃⁻ (base) y responde en horas o días.',EN+' al leer una gasometría, primero mira el pH, luego pCO₂ y HCO₃⁻.'],
+ph2:['Qué es: la alcalosis. El pH de la sangre sube de 7.45.','Respiratoria: baja el pCO₂ (hiperventilación, ansiedad).','Metabólica: sube el HCO₃⁻ (vómito persistente).',EN+' ante ansiedad con respiración rápida, tranquilizar y guiar la respiración.'],
+pulmon:['Qué es: el órgano que controla el CO₂.','Qué hace: saca el CO₂ (ácido) al respirar. Responde en minutos.','Compensa los trastornos metabólicos: si hay acidosis metabólica, respiramos más rápido para bajar el CO₂.'],
+rkA:['Qué es: el riñón como regulador del pH.','Qué hace: elimina H⁺ y reabsorbe HCO₃⁻ (base). Responde en horas o días.','Compensa los trastornos respiratorios.','Regla ROME: pH y pCO₂ en sentidos opuestos = respiratorio; pH y HCO₃⁻ en el mismo sentido = metabólico.',EN+' en la enfermedad renal crónica el riñón elimina mal los ácidos y aparece acidosis metabólica.'],
+prerrenal:['Qué es: lesión renal aguda por causa antes del riñón.','Qué pasa: llega poca sangre al riñón (hemorragia, deshidratación, sepsis, insuficiencia cardíaca). El riñón en sí está sano.','Mejora al reponer el volumen.',EN+' los AINE (ibuprofeno, ketorolaco) cierran la arteriola aferente y bajan la filtración: preguntar siempre por antiinflamatorios. Vigilar presión, pulso y diuresis.'],
+renalP:['Qué es: lesión renal aguda por daño en el propio riñón.','Qué pasa: el tejido está dañado por isquemia prolongada (necrosis tubular aguda), toxinas o glomerulonefritis.','Cómo se sospecha: creatinina que sube ≥ 0.3 mg/dL en 48 h o diuresis menor de 0.5 mL/kg/h durante 6 h.',EN+' registrar la diuresis con exactitud y revisar los medicamentos que pueden dañar al riñón.'],
+posrenal:['Qué es: lesión renal aguda por obstrucción después del riñón.','Qué pasa: la orina no puede salir: cálculos, próstata aumentada o sonda obstruida.','Mejora al quitar la obstrucción.',EN+' si un paciente con sonda no orina, primero revisar la sonda (acodada, coágulos) y luego avisar.'],
+erc:['Qué es: la enfermedad renal crónica: daño renal o TFG menor de 60 mL/min durante 3 meses o más.','Causas principales: diabetes e hipertensión.','Complicaciones: anemia, hiperpotasemia, acidosis metabólica, edema e hipertensión, y huesos débiles (fósforo alto y calcio bajo).','Diálisis (hemodiálisis o peritoneal): sustituye el filtro cuando hay hiperpotasemia grave, acidosis, sobrecarga de líquidos, uremia o intoxicación que no responden al tratamiento.',EN+' vigilar peso diario, presión, potasio, edema y balance de líquidos.'],
+kK:['Qué es: el potasio. Valor normal: 3.5–5.0 mEq/L, un rango estrecho que afecta el ritmo del corazón.','Hiperpotasemia (mayor de 5.0; grave si pasa de 6.0): debilidad y arritmias. En el ECG, onda T alta y picuda y luego QRS ancho. Causas: ERC, acidosis, algunos fármacos.','Hipopotasemia (menor de 3.5): calambres, debilidad, arritmias y T aplanada. Causas: diuréticos, vómito, diarrea.',EN+' la hiperpotasemia es urgencia: se avisa de inmediato. El KCl se diluye y se administra con bomba, nunca en bolo: puede causar paro cardíaco. Una muestra hemolizada puede dar un potasio falsamente alto.'],
+diu:['Qué es: la cantidad de orina. Normal: 0.5–1 mL/kg/h.','Oliguria: menos de 0.5 mL/kg/h (o menos de 400 mL al día). Anuria: menos de 100 mL al día.','Ejemplo: un adulto de 70 kg necesita al menos 0.5 × 70 = 35 mL/h.',EN+' la oliguria puede indicar poca sangre en el riñón. Vigilar balance hídrico (ingresos menos egresos), peso diario, creatinina y signos como edema, presión alta, cansancio y náusea.']
+};
+for(const k in EXTRA){if(parts[k])parts[k].info.txt=EXTRA[k];else console.warn('sin parte',k);}
+
 /* ---------- partículas de fondo ---------- */
 const bgN=1800,bgp=new Float32Array(bgN*3);
 for(let i=0;i<bgN;i++){bgp[i*3]=(Math.random()-.2)*320-20;bgp[i*3+1]=(Math.random()-.5)*60;bgp[i*3+2]=(Math.random()-.5)*70;}
@@ -480,32 +562,42 @@ const bg=new THREE.Points(bgg,new THREE.PointsMaterial({map:GT,color:0x6fb8ff,si
 const composer=new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,camera));
 const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.35,.4,.45);composer.addPass(bloom);
-const bokeh=new BokehPass(scene,camera,{focus:17,aperture:.0001,maxblur:.004});composer.addPass(bokeh);
+const bokeh=new BokehPass(scene,camera,{focus:17,aperture:.0001,maxblur:.004});composer.addPass(bokeh);bokeh.enabled=!MOB;
 composer.addPass(new OutputPass());
 let shift=0,shiftY=0,pf=1;
 // pf: en pantallas verticales (celular) alejamos la cámara para que quepa el ancho del modelo
 function calcPf(){const a=innerWidth/innerHeight;pf=a<1?Math.min(2.3,Math.max(1,.95/a)):1;}calcPf();
 function applyShift(){if(Math.abs(shift)<.5&&Math.abs(shiftY)<.5)camera.clearViewOffset();else camera.setViewOffset(innerWidth,innerHeight,-shift,shiftY,innerWidth,innerHeight);camera.updateProjectionMatrix();}
 let lastAsp=innerWidth/innerHeight,refitT=0;
-function refit(){const a=innerWidth/innerHeight;if(Math.abs(a-lastAsp)/lastAsp<.15)return;lastAsp=a;if(detail||cur<0)return;if(stepMode)applyStep();else{const c=CH[cur];const cm=camOf(c,{pos:c.pos,tgt:c.tgt});flyTo(cm.pos,cm.tgt,1.2);}}
-function resize(){clearTimeout(refitT);refitT=setTimeout(refit,350);camera.aspect=innerWidth/innerHeight;calcPf();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);for(const k in parts)parts[k].lw=0;applyShift();}
+function refit(){const a=innerWidth/innerHeight;if(Math.abs(a-lastAsp)/lastAsp<.15)return;lastAsp=a;if(detail||cur<0)return;if(si>=0)applyStep();else showOverview(1.2);}
+function resize(){clearTimeout(refitT);refitT=setTimeout(refit,350);camera.aspect=innerWidth/innerHeight;calcPf();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);for(const k in parts)parts[k].lw=0;setStreamScale();applyShift();}
 addEventListener('resize',resize);
 
 /* =====================================================
    Recorridos (streams): partículas que siguen un tramo
    ===================================================== */
-const STREAM_N=70;
+const COMETS=14,TRAIL=7,STREAM_N=COMETS*TRAIL;
+const SVS=`attribute float aS;attribute float aA;uniform float uScale,uSize;varying float vA;
+void main(){vA=aA;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=min(aS*uSize*uScale/max(.5,-mv.z),110.);gl_Position=projectionMatrix*mv;}`;
+const SFS=`uniform sampler2D map;uniform vec3 uColor;varying vec3 vDummy;varying float vA;
+void main(){float t=texture2D(map,gl_PointCoord).a;gl_FragColor=vec4(mix(uColor,vec3(1.),vA*vA*.55)*(.8+vA*.9),t*vA);}`.replace('varying vec3 vDummy;','');
 const spool=[0,1].map(()=>{const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(STREAM_N*3),3));
- const p=new THREE.Points(geo,new THREE.PointsMaterial({map:GT,color:C.gold,size:.26,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending}));p.frustumCulled=false;p.visible=false;p.renderOrder=4;return p;});
+ const aS=new Float32Array(STREAM_N),aA=new Float32Array(STREAM_N);
+ for(let i=0;i<COMETS;i++)for(let k=0;k<TRAIL;k++){const f=k/(TRAIL-1);aS[i*TRAIL+k]=k===0?1.5:1-f*.65;aA[i*TRAIL+k]=k===0?1:Math.pow(1-f,1.6)*.8;}
+ geo.setAttribute('aS',new THREE.BufferAttribute(aS,1));geo.setAttribute('aA',new THREE.BufferAttribute(aA,1));
+ const p=new THREE.Points(geo,new THREE.ShaderMaterial({uniforms:{map:{value:GT},uColor:{value:new THREE.Color(C.gold)},uScale:{value:300},uSize:{value:.34}},vertexShader:SVS,fragmentShader:SFS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+ p.frustumCulled=false;p.visible=false;p.renderOrder=4;return p;});
+function setStreamScale(){const v=innerHeight*.5*renderer.getPixelRatio();spool.forEach(p=>p.material.uniforms.uScale.value=v);}setStreamScale();
 let streams=[];
 function S(st,curve,color,o={}){return {st,curve,color,r:o.r??.08,speed:o.speed??.07,size:o.size??.26};}
 function setStreams(list){streams=list||[];
- spool.forEach((p,i)=>{const s=streams[i];if(s){s.st.g.add(p);p.visible=true;p.material.color.set(s.color);p.material.size=s.size;}else{p.visible=false;if(p.parent)p.parent.remove(p);}});
+ spool.forEach((p,i)=>{const s=streams[i];if(s){s.st.g.add(p);p.visible=true;p.material.uniforms.uColor.value.set(s.color);p.material.uniforms.uSize.value=s.size*1.3;s.len=s.curve.getLength()||1;}else{p.visible=false;if(p.parent)p.parent.remove(p);}});
  flowDimT=streams.length?.28:1;}
 const tmpS=new THREE.Vector3();
 function updateStreams(){streams.forEach((s,i)=>{const a=spool[i].geometry.attributes.position;
- for(let j=0;j<STREAM_N;j++){const u=(j/STREAM_N+flowT*s.speed)%1;s.curve.getPoint(u,tmpS);
-  a.setXYZ(j,tmpS.x+Math.sin(j*12.9)*s.r,tmpS.y+Math.cos(j*7.1)*s.r,tmpS.z+Math.sin(j*3.3)*s.r);}
+ const dT=Math.min(.34/s.len*(s.size/.26),.4/TRAIL);
+ for(let c=0;c<COMETS;c++){const jx=Math.sin(c*12.9)*s.r,jy=Math.cos(c*7.1)*s.r,jz=Math.sin(c*3.3)*s.r;const u0=(c/COMETS+flowT*s.speed)%1;
+  for(let k=0;k<TRAIL;k++){const u=Math.max(0,u0-k*dT);s.curve.getPoint(u,tmpS);a.setXYZ(c*TRAIL+k,tmpS.x+jx,tmpS.y+jy,tmpS.z+jz);}}
  a.needsUpdate=true;});}
 
 /* =====================================================
@@ -513,7 +605,7 @@ function updateStreams(){streams.forEach((s,i)=>{const a=spool[i].geometry.attri
    ===================================================== */
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 let fly=null;
-function flyTo(pos,tgt,dur=2.2){fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:pos.clone(),t1:tgt.clone(),k:0,dur};}
+function flyTo(pos,tgt,dur=2.2){fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:pos.clone(),t1:tgt.clone(),k:0,dur,arc:Math.min(2.5,pos.distanceTo(camera.position)*.06)};}
 function stOrigin(k){return new THREE.Vector3(ST[k].x,0,0);}
 function partBox(p){const box=new THREE.Box3();
  p.objs.forEach(o=>{o.updateWorldMatrix(true,false);box.expandByObject(o);});
@@ -535,7 +627,7 @@ const CH=[
  body:['El sistema urinario tiene cuatro partes: dos riñones, dos uréteres, la vejiga y la uretra. Los riñones filtran la sangre y fabrican la orina; los demás órganos la llevan, la guardan y la sacan.',
  'Cada día los riñones filtran unos 180 L de plasma, recuperan cerca del 99 % y eliminan solo 1–2 L de orina. Reciben el 20–25 % del gasto cardíaco: su trabajo es filtrar sangre.',
  'Además eliminan desechos (urea, creatinina), regulan agua, sales y pH, ayudan a controlar la presión, fabrican eritropoyetina y activan la vitamina D.',
- 'Toca cualquier estructura para entrar en ella, o activa «Paso a paso» para verlas en orden.'],
+ 'Toca cualquier estructura para entrar en ella, o toca los cuadros de pasos (en modo manual) para verlas en orden.'],
  steps:[
  {t:'Los dos riñones',focus:['kidneyR','kidneyL'],txt:['Son dos órganos con forma de frijol, uno a cada lado de la columna. Cada uno es un filtro que limpia la sangre y forma la orina.','El riñón derecho suele quedar un poco más abajo que el izquierdo.']},
  {t:'Las glándulas suprarrenales',focus:['supraR','supraL'],txt:['Son dos glándulas pequeñas, como un sombrerito sobre cada riñón.','Su corteza libera aldosterona, la hormona que hace al riñón retener sodio (y agua) y eliminar potasio.']},
@@ -558,7 +650,7 @@ const CH=[
  {t:'Cálices mayores y pelvis renal',focus:['calicesMayores','pelvis','ureterK'],exp:1,txt:['Los cálices menores se unen en cálices mayores.','La pelvis renal reúne la orina de todos los cálices, como un embudo, y continúa con el uréter.']},
  {t:'El hilio',focus:['hilio'],exp:1,txt:['Es la “puerta” del riñón.','Por ahí entra la arteria renal (roja) y salen la vena renal (azul) y el uréter.'],stream:()=>[]}
  ]},
-{id:'nefrona',n:'Nefrona',t:'La nefrona',sub:'La unidad de trabajo del riñón.',st:'N',pos:[-.5,-.4,19],tgt:[-.5,-.5,0],
+{id:'nefrona',n:'Nefrona',t:'La nefrona',sub:'La unidad de trabajo del riñón.',st:'N',pos:[-.5,-.4,19],tgt:[-.5,-.5,0],w:7.5,wc:-1.6,
  body:['La nefrona es la unidad funcional del riñón. Cada riñón tiene cerca de un millón.',
  'Es un filtro (corpúsculo renal = glomérulo + cápsula de Bowman) unido a un tubo largo: túbulo contorneado proximal (TCP), asa de Henle y túbulo contorneado distal (TCD). Los túbulos de varias nefronas desembocan en un conducto colector.',
  'La corteza aloja el glomérulo, el TCP y el TCD; el asa de Henle se hunde en la médula. La sangre entra por la arteriola aferente, se filtra y sale por la eferente, que es más estrecha: así la presión dentro del glomérulo se mantiene alta.',
@@ -585,7 +677,7 @@ const CH=[
  {t:'TFG: cuánto se filtra',focus:['tfg'],txt:['≈ 125 mL por minuto. Hecho cuenta: 125 × 1 440 min ≈ 180 L al día.','Si baja la presión de la sangre, baja la TFG y baja la orina.']},
  {t:'Autorregulación',focus:['auto'],txt:['El riñón mantiene la TFG casi constante aunque la presión arterial cambie dentro de un rango amplio.','Por debajo de ese rango, la filtración cae.']}
  ]},
-{id:'reab',n:'Reabsorción y secreción',t:'Reabsorción y secreción',sub:'Lo útil regresa a la sangre; lo que sobra sale.',st:'N',pos:[1,2.8,10],tgt:[1,2.4,0],
+{id:'reab',n:'Reabsorción y secreción',t:'Reabsorción y secreción',sub:'Lo útil regresa a la sangre; lo que sobra sale.',st:'N',pos:[1,2.8,10],tgt:[1,2.4,0],w:6.8,wc:-1,
  body:['Del filtrado casi todo regresa a la sangre (reabsorción): pasa del túbulo a los capilares peritubulares. La mayor parte se recupera pronto, en el túbulo proximal.',
  'La secreción va al revés: de la sangre al túbulo, después de la filtración. Así se agrega lo que sobra: H⁺, K⁺ y muchos fármacos.',
  'Excreción = filtración − reabsorción + secreción. Sodio filtrado que se reabsorbe: TCP 65 %, asa de Henle 25 %, TCD 5 % y colector 5 % (ajustable).',
@@ -597,11 +689,11 @@ const CH=[
  {t:'Colector: ajuste final',focus:['colector'],txt:['Con ADH devuelve agua a la sangre; con aldosterona reabsorbe sodio y secreta potasio.','También secreta H⁺. Aquí se decide la orina final.'],stream:()=>[S(N,curveOf(col),C.amber,{speed:.05,r:.12})]},
  {t:'Concentrar la orina',focus:['henle','colector'],txt:['La médula pasa de ~300 mOsm/L (corteza) a ~1 200 (papila).','Con ADH, el colector deja salir agua hacia esa médula salada y la orina se concentra.'],stream:()=>[S(N,curveOf(col),C.amber,{speed:.05,r:.12})]}
  ]},
-{id:'viaje',n:'El viaje del líquido',t:'De la sangre a la orina',sub:'Sigue una gota por todo el recorrido.',st:'N',pos:[-.5,-.4,19],tgt:[-.5,-.5,0],
+{id:'viaje',n:'El viaje del líquido',t:'De la sangre a la orina',sub:'Sigue una gota por todo el recorrido.',st:'N',pos:[-.5,-.4,19],tgt:[-.5,-.5,0],w:7.5,wc:-1.6,
  body:['Sigue una gota de sangre: llega por la arteria renal, entra al glomérulo por la arteriola aferente y ahí se filtra.',
  'El filtrado recorre el túbulo proximal, el asa de Henle, el túbulo distal y el conducto colector. En el camino regresa a la sangre casi todo lo útil. Lo que queda ya es orina.',
  'La orina baja por la papila, los cálices, la pelvis renal, el uréter, la vejiga y la uretra, y sale al exterior.',
- 'Activa «Paso a paso» para ver cada tramo iluminado, con partículas que avanzan por él.'],
+ 'Toca los cuadros de pasos (en modo manual) para ver cada tramo iluminado, con partículas que avanzan por él.'],
  steps:[
  {t:'1 · Llega la sangre',focus:['arteriaRenal','aorta'],fit:['arteriaRenal'],txt:['La sangre sale de la aorta y entra al riñón por la arteria renal.','Es sangre con desechos, lista para filtrarse.'],stream:()=>[S(M,curveOf(raL),C.art),S(M,curveOf(raR),C.art)]},
  {t:'2 · Entra al glomérulo',focus:['aferente','glomerulo'],fit:['aferente','glomerulo','bowman'],txt:['La arteriola aferente lleva la sangre al glomérulo, el ovillo de capilares.','Ahí la presión es alta y empuja el plasma hacia afuera.'],stream:()=>[S(N,chain(curveOf(aff),curveOf(glom)),C.art,{speed:.06})]},
@@ -614,7 +706,7 @@ const CH=[
  {t:'9 · Uréter',focus:['ureteres'],txt:['Un tubo muscular lleva la orina a la vejiga. Su pared se contrae en ondas (peristalsis) y la empuja.'],stream:()=>[S(M,curveOf(urL),C.amber,{speed:.06}),S(M,curveOf(urR),C.amber,{speed:.06})]},
  {t:'10 · Vejiga y uretra',focus:['vejiga','uretra'],txt:['La vejiga guarda la orina hasta que la sacamos. La uretra la lleva al exterior.'],stream:()=>[S(M,chain(curveOf(urL),new THREE.LineCurve3(new THREE.Vector3(.3,-4.3,.35),new THREE.Vector3(0,-5.2,.4)),curveOf(ure)),C.amber,{speed:.06,r:.07})]}
  ]},
-{id:'horm',n:'Regulación hormonal',t:'Regulación hormonal',sub:'Hormonas que suben o bajan la presión y el volumen.',st:'H',pos:[-1,1,17],tgt:[-1,-.8,0],
+{id:'horm',n:'Regulación hormonal',t:'Regulación hormonal',sub:'Hormonas que suben o bajan la presión y el volumen.',st:'H',pos:[-1,1,17],tgt:[-1,-.8,0],w:9.8,wc:-.75,
  body:['Cuando baja la presión o llega poco sodio, el riñón libera renina. Eso arranca la cadena renina → angiotensina II → aldosterona (SRAA).',
  'La angiotensina II aprieta los vasos, libera aldosterona y ADH, y da sed. La aldosterona retiene sodio (el agua lo sigue) y saca potasio. Sube la presión y el volumen.',
  'El freno: ANP y BNP (los libera el corazón con exceso de volumen) eliminan sodio y agua y frenan renina, aldosterona y ADH.',
@@ -629,7 +721,7 @@ const CH=[
  {t:'ANP y BNP: el freno',focus:['hANP'],txt:['El corazón las libera cuando hay exceso de volumen.','Eliminan sodio y agua y frenan renina, aldosterona y ADH.']},
  {t:'EPO y vitamina D',focus:['hEPO','hVD'],txt:['Eritropoyetina: el riñón la fabrica si detecta poco oxígeno, y la médula ósea hace glóbulos rojos. Si falla: anemia.','Vitamina D: el riñón la activa (calcitriol) para absorber calcio. Si falla: calcio bajo y huesos débiles.']}
  ]},
-{id:'acido',n:'Ácido-base',t:'Equilibrio ácido-base',sub:'Pulmón y riñón mantienen el pH de la sangre.',st:'A',pos:[0,2.4,15],tgt:[0,2,0],
+{id:'acido',n:'Ácido-base',t:'Equilibrio ácido-base',sub:'Pulmón y riñón mantienen el pH de la sangre.',st:'A',pos:[0,2.4,15],tgt:[0,2,0],w:7.6,
  body:['El pH normal de la sangre es 7.35–7.45. Dos órganos lo mantienen: el pulmón controla el CO₂ (ácido) y responde en minutos; el riñón elimina H⁺ y reabsorbe HCO₃⁻ (base) y responde en horas o días.',
  'Acidosis: pH menor de 7.35. Alcalosis: pH mayor de 7.45. Es respiratoria si cambia el pCO₂ y metabólica si cambia el HCO₃⁻.',
  'Valores normales: pCO₂ 35–45 mmHg; HCO₃⁻ 22–26 mEq/L. Regla ROME: si pH y pCO₂ van en sentidos opuestos, es respiratorio; si pH y HCO₃⁻ van en el mismo sentido, es metabólico.',
@@ -650,7 +742,7 @@ const CH=[
  {t:'Vejiga',focus:['vejiga'],txt:['Almacena la orina. Su pared es de músculo liso y se estira al llenarse.']},
  {t:'Uretra',focus:['uretra'],txt:['Saca la orina al exterior.','Es más corta en la mujer; por eso sus infecciones urinarias y el sondaje son más frecuentes.'],stream:()=>[S(M,curveOf(ure),C.amber,{speed:.06,r:.05})]}
  ]},
-{id:'falla',n:'Falla renal',t:'Cuando el riñón falla',sub:'Lesión renal aguda, enfermedad crónica y qué vigila enfermería.',st:'P',pos:[-1,1.6,19],tgt:[-1,-1,0],
+{id:'falla',n:'Falla renal',t:'Cuando el riñón falla',sub:'Lesión renal aguda, enfermedad crónica y qué vigila enfermería.',st:'P',pos:[-1,1.6,19],tgt:[-1,-1,0],w:9.7,wc:-1.4,
  body:['Lesión renal aguda (LRA): pérdida rápida de la función (horas a días); es reversible si se detecta a tiempo. Se sospecha por creatinina que sube ≥ 0.3 mg/dL en 48 h o por diuresis menor de 0.5 mL/kg/h durante 6 h.',
  'Se ubica por dónde empieza: antes del riñón (poca sangre), en el riñón (daño del filtro) o después (obstrucción).',
  'Enfermedad renal crónica (ERC): daño renal o TFG menor de 60 mL/min durante 3 meses o más. Causas principales: diabetes e hipertensión.',
@@ -667,7 +759,7 @@ const CH=[
 
 /* ---------- interfaz: barra de capítulos ---------- */
 let cur=-1,si=0,detail=null,auto=false,autoT=0,autoExpl=false,marker=null;
-const chs=$('#chs'),titleEl=$('#title'),storyEl=$('#story'),panel=$('#panel'),ctrlEl=$('#ctrl'),barEl=$('#bar'),panelEl=panel;
+const stepsEl=$('#steps'),chs=$('#chs'),titleEl=$('#title'),storyEl=$('#story'),panel=$('#panel'),ctrlEl=$('#ctrl'),barEl=$('#bar'),panelEl=panel;
 CH.forEach((c,i)=>{const b=document.createElement('button');b.className='chb';b.innerHTML=`<small>${String(i+1).padStart(2,'0')}</small><span>${c.n}</span><i><b></b></i>`;b.onclick=()=>{auto=false;syncPlay();goChapter(i);};chs.appendChild(b);});
 function spanText(el,txt,delayStep,cls='ch'){el.innerHTML='';[...txt].forEach((ch,j)=>{const s=document.createElement('span');s.className=ch===' '?'sp':cls;s.textContent=ch===' '?'':ch;if(delayStep)s.style.transitionDelay=s.style.animationDelay=(j*delayStep/spd)+'s';el.appendChild(s);});}
 let titleRestT=0;
@@ -678,19 +770,36 @@ function setTitle(c,i){
   spanText(titleEl.querySelector('h1'),c.t,.035);titleEl.classList.toggle('small',c.t.length>20);
   requestAnimationFrame(()=>requestAnimationFrame(()=>titleEl.classList.add('in')));
   if(innerWidth<=900)titleRestT=setTimeout(()=>titleEl.classList.add('rest'),4500/spd);},280/spd);}
-function setFocus(keys){for(const k in parts)parts[k].hiT=keys.includes(k)?1:0;}
+let focusKeys=[];
+function setFocus(keys){focusKeys=keys;for(const k in parts)parts[k].hiT=keys.includes(k)?1:0;}
 function revealStation(k){ST[k].reveal=0;}
-function camOf(c,spec){const o=stOrigin(c.st);const tg=new THREE.Vector3(...spec.tgt).add(o);const ps=new THREE.Vector3(...spec.pos).add(o);ps.sub(tg).multiplyScalar(pf).add(tg);return {pos:ps,tgt:tg};}
-function goChapter(i,s=0){
+function camOf(c,spec){const o=stOrigin(c.st);const tg=new THREE.Vector3(...spec.tgt).add(o);const off=new THREE.Vector3(...spec.pos).add(o).sub(tg);let k=pf;
+ if(c.w&&spec.pos===c.pos&&camera.aspect<1){if(c.wc!=null)tg.x=o.x+c.wc;const need=c.w/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect);k=Math.max(k,Math.min(need/off.length(),4));}
+ return {pos:off.multiplyScalar(k).add(tg),tgt:tg};}
+function goChapter(i,s=-1){
  closeDetail(true);cur=i;const c=CH[i];
  [...chs.children].forEach((b,j)=>{b.classList.toggle('act',j===i);b.querySelector('b').style.width='0%';});
  chs.children[i].scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
  revealStation(c.st);setTitle(c,i);autoT=0;autoExpl=false;
  $('#rowExp').hidden=c.id!=='rinon';
  $('#back').style.display='none';
- if(stepMode){si=Math.max(0,Math.min(s,c.steps.length-1));applyStep();}
- else{kExp.tgt=0;marker=null;setFocus([]);setStreams(null);const cm=camOf(c,{pos:c.pos,tgt:c.tgt});flyTo(cm.pos,cm.tgt,2.6);renderStory();}
+ buildSteps(c);
+ if(s>=0&&!auto){si=Math.min(s,c.steps.length-1);applyStep();}else showOverview(2.6);
 }
+function showOverview(dur=2.6){
+ const c=CH[cur];si=-1;kExp.tgt=0;marker=null;setFocus([]);setStreams(null);
+ const cm=camOf(c,{pos:c.pos,tgt:c.tgt});flyTo(cm.pos,cm.tgt,dur);
+ titleEl.classList.remove('compact');renderStory();markSteps();
+}
+/* cuadros pequeños: uno por paso del capítulo */
+function buildSteps(c){stepsEl.innerHTML='';stepsEl.scrollLeft=0;
+ c.steps.forEach((s,j)=>{const b=document.createElement('button');b.className='sc';
+  b.innerHTML=`<small>PASO ${j+1}</small><b>${s.t}</b><span>${s.txt[0]}</span>`;
+  b.onclick=()=>{auto=false;syncPlay();selectStep(j);};stepsEl.appendChild(b);});}
+function markSteps(){[...stepsEl.children].forEach((b,j)=>{b.classList.toggle('act',j===si);b.classList.toggle('done',si>=0&&j<si);});
+ const a=stepsEl.children[si];if(a){const l=a.offsetLeft-(stepsEl.clientWidth-a.offsetWidth)/2;stepsEl.scrollTo({left:Math.max(0,l),behavior:'smooth'});}}
+function selectStep(j){const c=CH[cur];if(!c)return;si=Math.max(0,Math.min(j,c.steps.length-1));
+ storyEl.classList.remove('min');$('#sMin').textContent='–';applyStep();}
 function applyStep(){
  const c=CH[cur],s=c.steps[si];
  kExp.tgt=c.id==='rinon'?(s.exp?1:0):0;
@@ -698,32 +807,32 @@ function applyStep(){
  const cam=s.cam?camOf(c,s.cam):fitTo(s.fit||s.focus,new THREE.Vector3(...(kExp.tgt?[.12,.14,1]:DIRS[c.st])));
  flyTo(cam.pos,cam.tgt,2.2);
  setStreams(s.stream?s.stream():null);
- marker=s.marker??null;autoT=0;renderStory();
+ titleEl.classList.add('compact');
+ marker=s.marker??null;autoT=0;renderStory();markSteps();
 }
-function nextStep(){const c=CH[cur];if(stepMode&&si<c.steps.length-1){si++;applyStep();}else goChapter((cur+1)%CH.length,0);}
-function prevStep(){if(stepMode&&si>0){si--;applyStep();}else if(cur>0)goChapter(cur-1,stepMode?CH[cur-1].steps.length-1:0);}
+function nextStep(){const c=CH[cur];if(si<c.steps.length-1)selectStep(si+1);else goChapter((cur+1)%CH.length);}
+function prevStep(){if(si>0)selectStep(si-1);else if(si===0)showOverview(1.8);else if(cur>0)goChapter(cur-1);}
 function renderStory(){
  const c=CH[cur];storyEl.classList.remove('in');
- const btns=$('#sBtns');btns.innerHTML='';const dots=$('#sDots');dots.innerHTML='';
- if(stepMode){const s=c.steps[si];
+ const btns=$('#sBtns');btns.innerHTML='';
+ if(si>=0){const s=c.steps[si];
   $('#sTag').textContent=`Paso ${si+1} de ${c.steps.length} · ${c.n}`;$('#sTitle').textContent=s.t;
   $('#sBody').innerHTML=s.txt.map(p=>`<p>${p}</p>`).join('');
-  c.steps.forEach((_,j)=>{const b=document.createElement('b');b.className=j===si?'a':j<si?'d':'';b.title='Paso '+(j+1);b.onclick=()=>{auto=false;syncPlay();si=j;applyStep();};dots.appendChild(b);});
   const pv=document.createElement('button');pv.textContent='← Anterior';pv.disabled=cur===0&&si===0;pv.onclick=()=>{auto=false;syncPlay();prevStep();};
   const nx=document.createElement('button');nx.className='gold';const last=si===c.steps.length-1;nx.textContent=last?(cur===CH.length-1?'Reiniciar ↺':'Siguiente capítulo →'):'Siguiente →';nx.onclick=()=>{auto=false;syncPlay();nextStep();};
-  btns.append(pv,nx);}
+  const rs=document.createElement('button');rs.textContent='Resumen';rs.title='Volver al resumen del capítulo';rs.onclick=()=>showOverview(1.8);
+  btns.append(pv,nx,rs);}
  else{
   $('#sTag').textContent=`Capítulo ${cur+1} · ${c.n}`;$('#sTitle').textContent=c.sub;
   $('#sBody').innerHTML=c.body.map(p=>`<p>${p}</p>`).join('');
-  const sb=document.createElement('button');sb.className='gold';sb.textContent='Ver paso a paso →';sb.onclick=()=>setStepMode(true);btns.append(sb);
   if(c.id==='rinon'){const eb=document.createElement('button');eb.textContent=kExp.tgt?'Juntar capas':'Separar capas';eb.onclick=toggleExplode;btns.append(eb);}}
  void storyEl.offsetWidth;storyEl.classList.add('in');requestAnimationFrame(updMore);}
 function updMore(){for(const b of [$('#sBody'),$('#ptext')])b.classList.toggle('more',b.scrollHeight-b.scrollTop-b.clientHeight>4);}
 /* --- detalle (clic) --- */
 function closeDetail(silent){
  const was=detail;detail=null;
- panel.classList.remove('open');$('#back').style.display='none';titleEl.style.opacity='';storyEl.classList.remove('hide');
- if(was&&!silent&&cur>=0){if(stepMode)applyStep();else{setFocus([]);const cm=camOf(CH[cur],{pos:CH[cur].pos,tgt:CH[cur].tgt});flyTo(cm.pos,cm.tgt,1.8);}}
+ panel.classList.remove('open');document.body.classList.remove('det');$('#back').style.display='none';titleEl.style.opacity='';storyEl.classList.remove('hide');
+ if(was&&!silent&&cur>=0){if(si>=0)applyStep();else{setFocus([]);const cm=camOf(CH[cur],{pos:CH[cur].pos,tgt:CH[cur].tgt});flyTo(cm.pos,cm.tgt,1.8);}}
 }
 function openPart(key){
  const p=parts[key];if(!p)return;detail=key;setFocus([key]);
@@ -732,11 +841,11 @@ function openPart(key){
  if(Math.abs(dir.z)<.35)dir.z=.7;dir.normalize();
  const inf=p.info;panel.querySelector('.tag').textContent=inf.tag||'';
  spanText(panel.querySelector('h2'),inf.t,.04);
- $('#ptext').innerHTML=inf.txt.map(t=>`<p>${t}</p>`).join('');
+ $('#ptext').innerHTML=inf.txt.map(t=>/^Para enfermería:/.test(t)?`<p class="en"><b>Para enfermería:</b>${t.slice(16)}</p>`:`<p>${t}</p>`).join('');
  const bt=panel.querySelector('.btns');bt.innerHTML='';
  const b1=document.createElement('button');b1.textContent='← Volver';b1.onclick=()=>closeDetail(false);bt.appendChild(b1);
  if(inf.go!=null){const gi=hasId(inf.go);const b2=document.createElement('button');b2.className='gold';b2.textContent=inf.goTxt||'Seguir →';b2.onclick=()=>goChapter(gi);bt.appendChild(b2);}
- panel.scrollTop=0;$('#ptext').scrollTop=0;panel.classList.add('open');requestAnimationFrame(updMore);$('#back').style.display='block';titleEl.style.opacity=0;storyEl.classList.add('hide');
+ panel.scrollTop=0;$('#ptext').scrollTop=0;panel.classList.add('open');requestAnimationFrame(updMore);$('#back').style.display='block';titleEl.style.opacity=0;storyEl.classList.add('hide');document.body.classList.add('det');
  // distancia según el espacio libre real (en celular el panel ocupa la parte de abajo)
  const vf=THREE.MathUtils.degToRad(camera.fov/2),hf=Math.atan(Math.tan(vf)*camera.aspect),narrow=innerWidth<=900,r=sph.radius;
  let fv=1,fh=1;if(narrow){const pt=panel.getBoundingClientRect().top,cb=ctrlEl.getBoundingClientRect().bottom;fv=Math.max(.18,(pt-cb)/innerHeight)*.85;fh=.85;}
@@ -747,8 +856,8 @@ function openPart(key){
 $('#back').onclick=()=>closeDetail(false);
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.key!=='Escape')return;
  if(e.key==='Escape')closeDetail(false);
- if(e.key==='ArrowRight'){auto=false;syncPlay();if(stepMode)nextStep();else goChapter((cur+1)%CH.length);}
- if(e.key==='ArrowLeft'){auto=false;syncPlay();if(stepMode)prevStep();else goChapter(Math.max(cur-1,0));}});
+ if(e.key==='ArrowRight'){auto=false;syncPlay();nextStep();}
+ if(e.key==='ArrowLeft'){auto=false;syncPlay();prevStep();}});
 /* --- picking --- */
 const ray=new THREE.Raycaster();const mouse=new THREE.Vector2();let down=null;let hoverKey=null;
 const cv=renderer.domElement;
@@ -758,10 +867,10 @@ cv.addEventListener('pointerup',e=>{if(!down)return;const mv=Math.hypot(e.client
 cv.addEventListener('pointermove',e=>{if(!down||innerWidth>900||storyEl.classList.contains('min'))return;if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>12){storyEl.classList.add('min');$('#sMin').textContent='+';}});
 cv.addEventListener('pointermove',e=>{if(down)return;const k=pick(e);hoverKey=k;cv.style.cursor=k?'pointer':'grab';});
 /* --- controles --- */
-function syncPlay(){$('#play').textContent=auto?'❚❚ Pausa':'▶ Auto';}
-$('#play').onclick=()=>{auto=!auto;syncPlay();if(auto){if(detail)closeDetail(true);if(cur<0)goChapter(0);else if(stepMode)applyStep();autoT=0;}};
-function setStepMode(v){stepMode=v;if(v){storyEl.classList.remove('min');$('#sMin').textContent='–';}$('#swStep').checked=v;titleEl.classList.toggle('compact',v);if(cur>=0)goChapter(cur,0);}
-$('#swStep').onchange=e=>setStepMode(e.target.checked);
+function syncPlay(){$('#play').textContent=auto?'❚❚ Pausa':'▶ Auto';$('#swAuto').checked=auto;document.body.classList.toggle('auto',auto);}
+function setAuto(v){auto=v;syncPlay();if(v){if(cur<0)goChapter(0);else if(detail){closeDetail(true);showOverview(1.8);}else if(si>=0)showOverview(1.8);autoT=0;}}
+$('#play').onclick=()=>setAuto(!auto);
+$('#swAuto').onchange=e=>setAuto(e.target.checked);
 $('#swLbl').onchange=e=>{labelsOn=e.target.checked;};
 function setSpeed(v){spd=v;document.documentElement.style.setProperty('--spd',v);
  $('#spdTxt').textContent=(v<.7?'Lenta ':v>1.3?'Rápida ':'Normal ')+(Math.round(v*100)/100)+'×';}
@@ -770,7 +879,7 @@ $('#ctrlH').onclick=()=>{ctrlEl.classList.toggle('col');$('#ctrlCh').textContent
 $('#sMin').onclick=()=>{storyEl.classList.toggle('min');$('#sMin').textContent=storyEl.classList.contains('min')?'+':'–';requestAnimationFrame(updMore);};
 $('#sBody').addEventListener('scroll',updMore,{passive:true});$('#ptext').addEventListener('scroll',updMore,{passive:true});
 function toggleExplode(){kExp.tgt=kExp.tgt?0:1;
- if(!stepMode&&cur>=0&&CH[cur].id==='rinon'){const c=CH[cur];const cm=kExp.tgt?camOf(c,{pos:[1,3.5,25],tgt:[-.3,0,0]}):camOf(c,{pos:c.pos,tgt:c.tgt});flyTo(cm.pos,cm.tgt,2);renderStory();}}
+ if(si<0&&cur>=0&&CH[cur].id==='rinon'){const c=CH[cur];const cm=kExp.tgt?camOf(c,{pos:[1,3.5,25],tgt:[-.3,0,0]}):camOf(c,{pos:c.pos,tgt:c.tgt});flyTo(cm.pos,cm.tgt,2);renderStory();}}
 $('#btnExp').onclick=toggleExplode;
 if(innerHeight<680||innerWidth<=900&&innerHeight<760){storyEl.classList.add('min');$('#sMin').textContent='+';}
 if(innerWidth<=900){ctrlEl.classList.add('col');$('#ctrlCh').textContent='▸';}
@@ -788,13 +897,16 @@ function updateFlows(){
 function updateFilt(t){
  const a=fgeo.attributes.position;for(let i=0;i<70;i++){const p=fsmall[i];let u=((t*.25*p.s+p.ph)%1);const y=3.5-u*7.6;a.setXYZ(i,p.x+Math.sin(t*2+p.ph)*.08,y,p.z);}a.needsUpdate=true;
  const b=bgeo.attributes.position;for(let i=0;i<14;i++){const p=fbig[i];const y=p.y+Math.sin(t*1.4+p.ph)*.35;b.setXYZ(i,p.x+Math.sin(t*.5+p.ph)*.9,Math.max(y,2.4),p.z);}b.needsUpdate=true;}
-const obst=[titleEl,storyEl,ctrlEl,$('#brand')];
+const obst=[titleEl,storyEl,ctrlEl,$('#brand')];let gDim=1,lf=1;
 let lastExpTxt='';
+const fpsEl=/[?&]fps/.test(location.search)?document.body.appendChild(document.createElement('div')):null;let fpsN=0,fpsT=performance.now();
+if(fpsEl)fpsEl.style.cssText='position:fixed;left:8px;bottom:120px;z-index:99;font:600 12px monospace;color:#3f6;background:#000b;padding:2px 6px;border-radius:4px;pointer-events:none';
 function frame(){
- const dt=Math.min(clock.getDelta(),.05),ds=dt*spd;animT+=ds;flowT+=ds;const t=animT;timeU.value=t;
+ if(fpsEl){fpsN++;const nw=performance.now();if(nw-fpsT>1000){fpsEl.textContent=Math.round(fpsN*1000/(nw-fpsT))+' fps · '+renderer.getPixelRatio()+'x';fpsN=0;fpsT=nw;}}
+ const dt=Math.min(clock.getDelta(),.1),ds=dt*spd;animT+=ds;flowT+=ds;const t=animT;timeU.value=t;
  // cámara
  if(fly){fly.k+=dt*Math.sqrt(spd)/fly.dur;const k=Math.min(fly.k,1),e=ease(k);
-  camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.t0,fly.t1,e);if(k>=1)fly=null;}
+  camera.position.lerpVectors(fly.p0,fly.p1,e);camera.position.y+=Math.sin(Math.PI*e)*fly.arc;controls.target.lerpVectors(fly.t0,fly.t1,e);if(k>=1)fly=null;}
  const nd=new THREE.Vector3(Math.sin(t*.23)*.18,Math.sin(t*.31)*.1,Math.cos(t*.19)*.14);
  camera.position.add(nd.clone().sub(drift));drift.copy(nd);
  controls.update();
@@ -803,7 +915,7 @@ function frame(){
  const wide=innerWidth>900;const st=wide?(detail?-170:(storyEl.classList.contains('min')?0:150)):0;
  const smin=storyEl.classList.contains('min')||storyEl.classList.contains('hide');
  if(!wide){const tt=Math.round(ctrlEl.getBoundingClientRect().bottom+12)+'px';if(titleEl.style.top!==tt)titleEl.style.top=tt;}else if(titleEl.style.top)titleEl.style.top='';
- let sty=0;
+ let sty=wide?((!auto&&!detail)?40:0):0;
  if(!wide){const topB=ctrlEl.getBoundingClientRect().bottom;const low=detail?panelEl:(storyEl.classList.contains('hide')?barEl:storyEl);
   const botB=low.getBoundingClientRect().top;sty=Math.max(0,innerHeight/2-(topB+botB)/2);}
  if(Math.abs(st-shift)>.3||Math.abs(sty-shiftY)>.3){const kk=Math.min(1,dt*3);shift+=(st-shift)*kk;shiftY+=(sty-shiftY)*kk;applyShift();}
@@ -812,20 +924,22 @@ function frame(){
  // capas del riñón
  kExp.cur+=(kExp.tgt-kExp.cur)*Math.min(1,dt*spd*2.5);if(Math.abs(kExp.tgt-kExp.cur)<.001)kExp.cur=kExp.tgt;
  const ke=ease(kExp.cur);for(const n in Kg)Kg[n].position.set(-kOff[n]*KX*ke,0,kOff[n]*KZ*ke);
- const et=kExp.tgt?'Juntar capas':'Separar capas';if(et!==lastExpTxt){lastExpTxt=et;$('#btnExp').textContent=et;if(!stepMode&&cur>=0&&CH[cur].id==='rinon'){const eb=[...$('#sBtns').children].find(b=>/capas/.test(b.textContent));if(eb)eb.textContent=et;}}
- // resaltado dorado
- for(const k in parts){const p=parts[k];p.hi+=(p.hiT-p.hi)*Math.min(1,dt*6);
-  const hv=(hoverKey===k&&!detail)?.35:0,h=Math.max(p.hi,hv);
-  for(const o of p.objs){if(o.material&&o.material.uniforms)o.material.uniforms.uHi.value=h;const fm=o.userData.fm;if(fm)fm.emissive.copy(fm.userData.e0).lerp(GOLDE,h);}
+ const et=kExp.tgt?'Juntar capas':'Separar capas';if(et!==lastExpTxt){lastExpTxt=et;$('#btnExp').textContent=et;if(si<0&&cur>=0&&CH[cur].id==='rinon'){const eb=[...$('#sBtns').children].find(b=>/capas/.test(b.textContent));if(eb)eb.textContent=et;}}
+ // resaltado dorado suave + atenuar lo no enfocado
+ const dimOn=!!detail||(streams.length>0&&focusKeys.length>0),dimLvl=detail?.3:.35,kd=Math.min(1,dt*3);
+ gDim+=((dimOn?dimLvl:1)-gDim)*kd;bloom.strength+=((detail?.15:.35)-bloom.strength)*kd;
+ for(const k in parts){const p=parts[k];p.hi+=(p.hiT-p.hi)*Math.min(1,dt*2.5);
+  p.dim+=((dimOn&&p.hiT<.5?dimLvl:1)-p.dim)*kd;
+  const hv=(hoverKey===k&&!detail)?.25:0,h=Math.max(p.hi,hv);
+  const rv=p.st.reveal<1?.1+.9*ease(p.st.reveal):1;
+  for(const o of p.objs){if(o.material&&o.material.uniforms){o.material.uniforms.uHi.value=h;o.material.uniforms.uDim.value=p.dim;}const fm=o.userData.fm;if(fm){fm.emissive.copy(fm.userData.e0).lerp(GOLDE,h);fm.opacity=fm.userData.base*rv*p.dim;}}
   if(p.lbl)p.lbl.classList.toggle('on',p.hi>.5);}
- // auto-play
- if(auto&&!detail&&cur>=0){autoT+=ds;const c=CH[cur];let dur,prog;
-  if(stepMode){const s=c.steps[si];dur=Math.min(16,6+s.txt.join('').length/32);prog=(si+autoT/dur)/c.steps.length;}
-  else{dur=Math.min(26,8+c.body.join('').length/38);prog=autoT/dur;
-   if(c.id==='rinon'&&!autoExpl&&autoT>dur*.35){autoExpl=true;if(!kExp.tgt)toggleExplode();}}
+ // auto-play: capítulo por capítulo, sin abrir pasos
+ if(auto&&!detail&&cur>=0){autoT+=ds;const c=CH[cur];const dur=Math.min(26,8+c.body.join('').length/38),prog=autoT/dur;
+  if(c.id==='rinon'&&!autoExpl&&autoT>dur*.35){autoExpl=true;if(!kExp.tgt)toggleExplode();}
   chs.children[cur].querySelector('b').style.width=Math.min(100,prog*100)+'%';
-  if(autoT>dur){if(stepMode)nextStep();else goChapter((cur+1)%CH.length);}}
- for(const g of glows){const s=1+Math.sin(t*1.6+g.userData.pulse)*.06;g.scale.setScalar(g.userData.s0*s);}
+  if(autoT>dur)goChapter((cur+1)%CH.length);}
+ for(const g of glows){const s=1+Math.sin(t*1.6+g.userData.pulse)*.06;g.scale.setScalar(g.userData.s0*s);g.material.opacity=g.userData.o0*gDim;}
  updateFlows();updateFilt(t);updateStreams();
  bg.rotation.y=t*.004;bg.position.y=Math.sin(t*.1)*.6;
  const mt=marker==null?Math.sin(t*.5)*3.4:marker*4.3;mk.position.x+=(mt-mk.position.x)*Math.min(1,dt*3);
@@ -833,9 +947,10 @@ function frame(){
  // etiquetas
  const w=innerWidth,h=innerHeight,rects=[];
  if(labelsOn){for(const el of obst){if(el===storyEl&&storyEl.classList.contains('hide'))continue;if(el===titleEl&&(titleEl.style.opacity==='0'||titleEl.classList.contains('rest')))continue;rects.push(el.getBoundingClientRect());}
-  const bb=barEl.getBoundingClientRect();rects.push({left:-1e4,right:1e4,top:bb.top+8,bottom:1e4});
+  const bb=barEl.getBoundingClientRect(),stv=!auto&&!detail;rects.push({left:-1e4,right:1e4,top:stv?stepsEl.getBoundingClientRect().top+2:bb.top+8,bottom:1e4});
   if(detail)rects.push(panelEl.getBoundingClientRect());}
- const placed=[];
+lf+=((fly?0:1)-lf)*Math.min(1,dt*5);
+ const placed=[],camD=camera.position.distanceTo(controls.target);
  const keys=Object.keys(parts).sort((a,b)=>(parts[b].hi||0)-(parts[a].hi||0));
  for(const k of keys){const p=parts[k];if(!p.lbl)continue;
   if(!labelsOn){p.lbl.style.opacity=0;continue;}
@@ -843,13 +958,13 @@ function frame(){
   pr.copy(p.lp0);pr.y+=p.st.g.position.y;if(p.grp){pr.z+=p.grp.position.z;pr.x+=p.grp.position.x;}
   const wp=pr.clone();pr.project(camera);
   const dist=camera.position.distanceTo(wp);
-  const vis=pr.z<1&&pr.z>-1&&Math.abs(pr.x)<1.05&&Math.abs(pr.y)<1.05&&dist<(detail?14:(kExp.cur>.2?36:24))*pf;
+  const vis=p.st.reveal>.6&&pr.z<1&&pr.z>-1&&Math.abs(pr.x)<1.05&&Math.abs(pr.y)<1.05&&dist<(detail?14*pf:Math.max((kExp.cur>.2?36:24)*pf,camD*1.6));
   if(!p.lw)p.lw=p.lbl.offsetWidth;const hw=(p.lw||80)/2+6;
   const lx=Math.min(Math.max((pr.x*.5+.5)*w,hw),w-hw),ly=(-pr.y*.5+.5)*h-28,hot=p.hi>.5;let ok=vis;
   if(ok)for(const r of rects){if(lx+hw>r.left-8&&lx-hw<r.right+8&&ly>r.top-14&&ly<r.bottom+14){ok=false;break;}}
   if(ok)for(const q of placed){if(Math.abs(q[0]-lx)<q[2]+hw-8&&Math.abs(q[1]-ly)<26){ok=hot;break;}}
   if(ok)placed.push([lx,ly,hw]);
-  p.lbl.style.opacity=ok?(hot?1:.9):0;
+  p.lbl.style.opacity=ok?(hot?1:.9)*lf:0;
   p.lbl.style.transform=`translate(${lx}px,${ly}px) translateX(-50%)`;}
  composer.render();
  requestAnimationFrame(frame);
@@ -860,11 +975,11 @@ function begin(){
  if(!started){started=true;goChapter(0);}
 }
 $('#start').style.display='inline-block';$('#intro p').textContent='Recorrido interactivo · toca el botón para empezar';
-$('#start').onclick=()=>{begin();auto=true;syncPlay();};
+$('#start').onclick=()=>{begin();};
 camera.position.set(0,2,22);
 frame();
 setTimeout(()=>{if(!started)begin();},60000);
-window.__nefro={ST,parts,CH,goChapter,openPart,camera,setStepMode,setSpeed,toggleExplode,nextStep,prevStep,get state(){return {cur,si,stepMode,spd,labelsOn,exp:kExp.tgt,streams:streams.length};}};
+window.__nefro={ST,parts,CH,goChapter,openPart,camera,selectStep,setAuto,setSpeed,toggleExplode,nextStep,prevStep,get state(){return {cur,si,auto,spd,labelsOn,exp:kExp.tgt,streams:streams.length};}};
 </script>
 </body>
 </html>
