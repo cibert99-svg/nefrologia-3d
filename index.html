@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nefrología 3D · El sistema renal por dentro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050B1A;--art:#FF2E4D;--vein:#2E8BFF;--cy:#00E5FF;--gold:#FFC857;--amber:#FF9A3C;--coral:#FF6B5A;--txt:#E8F1FF}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;font:500 12px 'Space Grotesk',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--cy);padding:3px 8px;border:1px solid rgba(0,229,255,.45);background:rgba(0,229,255,.08);border-radius:3px;white-space:nowrap;text-shadow:0 0 8px rgba(0,229,255,.8);transition:opacity .3s;will-change:transform}
+.lbl::before{content:"";position:absolute;left:-1px;top:100%;width:1px;height:14px;background:var(--cy);opacity:.6}
+.lbl.on{color:var(--gold);border-color:var(--gold);background:rgba(255,200,87,.14);text-shadow:0 0 10px rgba(255,200,87,.9)}
+#brand{position:fixed;top:18px;left:22px;font:700 13px 'Space Grotesk';letter-spacing:.28em;color:var(--cy);z-index:5;text-shadow:0 0 12px rgba(0,229,255,.7)}
+#brand span{color:var(--amber)}
+#hint{position:fixed;top:18px;right:22px;font-size:12px;color:#8fa6c9;z-index:5;text-align:right;max-width:40vw}
+#title{position:fixed;left:6vw;top:13vh;z-index:4;pointer-events:none;max-width:60vw;transition:opacity .4s}
+#title .num{font:500 14px 'Space Grotesk';letter-spacing:.3em;color:var(--amber);opacity:0;transform:translateY(12px);transition:all .7s .1s}
+#title h1{font:700 clamp(36px,7vw,104px);line-height:.95;letter-spacing:-.03em;margin-top:8px;text-shadow:0 0 40px rgba(255,154,60,.35)}
+#title h1 .ch{display:inline-block;opacity:0;transform:translateY(60px) rotateX(-70deg);filter:blur(8px);transition:all .7s cubic-bezier(.2,.9,.2,1)}
+#title h1 .sp{display:inline-block;width:.28em}
+#title p{margin-top:14px;font-size:clamp(14px,1.5vw,19px);color:#b9cbe8;max-width:34em;opacity:0;transform:translateY(14px);transition:all .8s .5s}
+#title.in .num,#title.in p{opacity:1;transform:none}
+#title.in h1 .ch{opacity:1;transform:none;filter:none}
+#title.small h1{font-size:clamp(26px,4vw,60px)}
+#panel{position:fixed;right:22px;top:70px;bottom:110px;width:min(400px,calc(100vw - 44px));z-index:6;padding:26px 24px;background:linear-gradient(160deg,rgba(10,22,48,.88),rgba(5,11,26,.9));border:1px solid rgba(255,200,87,.5);border-radius:14px;backdrop-filter:blur(14px);box-shadow:0 0 40px rgba(255,200,87,.15),inset 0 0 30px rgba(0,229,255,.05);transform:translateX(120%);opacity:0;transition:transform .6s cubic-bezier(.2,.9,.2,1),opacity .5s;overflow:auto}
+#panel.open{transform:none;opacity:1}
+#panel .tag{font:500 11px 'Space Grotesk';letter-spacing:.25em;color:var(--cy);text-transform:uppercase}
+#panel h2{font:700 clamp(30px,4vw,46px);line-height:1;margin:10px 0 14px;color:var(--gold);letter-spacing:-.02em;text-shadow:0 0 24px rgba(255,200,87,.45)}
+#panel h2 .ch{display:inline-block;opacity:0;transform:translateY(24px);animation:chin .6s forwards}
+#panel h2 .sp{display:inline-block;width:.25em}
+@keyframes chin{to{opacity:1;transform:none}}
+#panel p{font-size:15.5px;line-height:1.6;color:#d6e4fb;margin-bottom:10px}
+#panel .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{font:600 13px 'Space Grotesk';letter-spacing:.06em;color:var(--txt);background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.5);padding:10px 16px;border-radius:8px;cursor:pointer;transition:all .2s}
+button:hover,button:focus-visible{background:rgba(0,229,255,.22);box-shadow:0 0 16px rgba(0,229,255,.4);outline:none}
+button.gold{border-color:var(--gold);background:rgba(255,200,87,.12);color:var(--gold)}
+button.gold:hover{background:rgba(255,200,87,.28);box-shadow:0 0 16px rgba(255,200,87,.45)}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(5,11,26,.96),rgba(5,11,26,0));display:flex;gap:10px;align-items:center}
+#chs{display:flex;gap:8px;overflow-x:auto;flex:1;padding:4px;scrollbar-width:none}
+#chs::-webkit-scrollbar{display:none}
+.chb{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;min-width:128px;text-align:left;padding:8px 12px}
+.chb small{font:500 10px 'Space Grotesk';letter-spacing:.2em;color:var(--amber)}
+.chb i{display:block;height:2px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}
+.chb i b{display:block;height:100%;width:0;background:var(--gold)}
+.chb.act{border-color:var(--gold);background:rgba(255,200,87,.14);color:var(--gold)}
+#play{min-width:96px}
+#back{position:fixed;left:22px;top:56px;z-index:6;display:none}
+#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);transition:opacity .9s;text-align:center;padding:20px}
+#intro h1{font:700 clamp(40px,9vw,120px);letter-spacing:-.04em;line-height:.95}
+#intro h1 em{font-style:normal;color:var(--amber);text-shadow:0 0 40px rgba(255,154,60,.6)}
+#intro p{color:#8fa6c9;margin:16px 0 26px}
+#err{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;background:var(--bg)}
+@media (max-width:760px){
+ #panel{top:auto;bottom:96px;height:46vh;right:12px;left:12px;width:auto}
+ #title{top:9vh;max-width:88vw}#hint{display:none}.chb{min-width:104px}
+ #play{min-width:70px}
+}
+@media (prefers-reduced-motion:reduce){#title h1 .ch,#panel h2 .ch{transition:none;animation:none;opacity:1;transform:none;filter:none}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="c" aria-label="Escena 3D del sistema renal"></canvas>
+<div id="labels"></div>
+<div id="brand">NEFRO<span>LOGÍA</span> · 3D</div>
+<div id="hint">Arrastra para rotar · Rueda para zoom · Haz clic en una estructura</div>
+<div id="title"><div class="num"></div><h1></h1><p></p></div>
+<button id="back" class="gold">← Volver al capítulo</button>
+<aside id="panel" aria-live="polite"><div class="tag"></div><h2></h2><div id="ptext"></div><div class="btns"></div></aside>
+<nav id="bar"><button id="play" class="gold">▶ Auto</button><div id="chs"></div></nav>
+<div id="intro"><h1>El sistema<br><em>renal</em></h1><p>Cargando el recorrido 3D…</p><button id="start" class="gold" style="display:none">Entrar al recorrido</button></div>
+<div id="err"><div><h2>No se pudo iniciar la escena 3D</h2><p style="margin-top:10px;color:#8fa6c9">Revisa tu conexión (se cargan Three.js y las fuentes desde internet) y que tu navegador tenga WebGL.</p></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+const $=s=>document.querySelector(s);
+const C={bg:0x050B1A,art:0xFF2E4D,vein:0x2E8BFF,cy:0x00E5FF,gold:0xFFC857,amber:0xFF9A3C,coral:0xFF6B5A};
+let s_=7;const rnd=()=>(s_=(s_*16807)%2147483647)/2147483647;
+
+/* ---------- render base ---------- */
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'});}
+catch(e){$('#err').style.display='flex';$('#intro').style.display='none';throw e;}
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+renderer.setSize(innerWidth,innerHeight);
+const scene=new THREE.Scene();scene.background=new THREE.Color(C.bg);
+scene.fog=new THREE.FogExp2(C.bg,0.012);
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,600);
+camera.position.set(0,1,17);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=0.06;controls.minDistance=1.2;controls.maxDistance=60;
+controls.target.set(0,0,0);
+const timeU={value:0};
+
+/* ---------- materiales ---------- */
+const VS=`varying vec3 vN;varying vec3 vV;varying vec2 vUv;varying vec3 vW;
+void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*mv;}`;
+const FS=`uniform vec3 uColor;uniform vec3 uGold;uniform float uHi,uOpacity,uPower,uPulse,uCore,uReveal,uTime;
+varying vec3 vN;varying vec3 vV;varying vec2 vUv;varying vec3 vW;
+void main(){
+ float fr=pow(1.-abs(dot(normalize(vN),normalize(vV))),uPower);
+ float band=smoothstep(.9,1.,fract(vUv.x*4.-uTime*.55))*uPulse;
+ float scan=pow(max(0.,1.-abs(fract(vW.y*.25-uTime*.1)-.5)*22.),2.)*.35;
+ vec3 col=mix(uColor,uGold,uHi);
+ float a=(uCore+fr*.95+band+scan)*uOpacity*uReveal+uHi*.12*uReveal;
+ gl_FragColor=vec4(col*(.32+fr*1.1+band*1.4+scan*.7+uHi*.6),clamp(a,0.,1.));}`;
+const allMats=[];
+function holo(color,o={}){
+ const m=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+ uniforms:{uColor:{value:new THREE.Color(color)},uGold:{value:new THREE.Color(C.gold)},uHi:{value:0},uOpacity:{value:o.opacity??.6},uPower:{value:o.power??2.2},uPulse:{value:o.pulse??.2},uCore:{value:o.core??.14},uReveal:{value:1},uTime:timeU}});
+ m.userData.base=new THREE.Color(color);return m;}
+function glowTex(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);}
+const GT=glowTex();
+
+/* ---------- registro de partes ---------- */
+const parts={};const pickables=[];const labelsEl=$('#labels');const stations={};
+function station(name,x){const g=new THREE.Group();g.position.set(x,0,0);g.userData.mats=[];scene.add(g);stations[name]={g,x,reveal:1,mats:g.userData.mats};return stations[name];}
+const ST={main:station('main',0),K:station('K',40),N:station('N',80),F:station('F',120),H:station('H',160),A:station('A',200),P:station('P',240)};
+function add(st,obj,mat){st.g.add(obj);if(mat)st.mats.push(mat);return obj;}
+function part(key,st,objs,info,lbl){
+ objs=[].concat(objs);
+ const p=parts[key]||(parts[key]={key,st,objs:[],info,hi:0});
+ p.info=info||p.info;p.st=st;
+ for(const o of objs){p.objs.push(o);o.userData.key=key;pickables.push(o);}
+ if(lbl){const d=document.createElement('div');d.className='lbl';d.textContent=lbl;d.style.opacity=0;labelsEl.appendChild(d);p.lbl=d;}
+ return p;}
+function mesh(geo,mat,st,pos,wire){
+ const m=new THREE.Mesh(geo,mat);if(pos)m.position.copy(pos);add(st,m,mat);
+ if(wire){const w=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:wire,wireframe:true,transparent:true,opacity:.06,blending:THREE.AdditiveBlending,depthWrite:false}));m.add(w);}
+ return m;}
+function tube(pts,r,color,st,o={}){
+ const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)),false,'catmullrom',.4);
+ const mat=holo(color,{opacity:o.opacity??.85,pulse:o.pulse??1,power:1.6,core:.3});
+ const m=mesh(new THREE.TubeGeometry(curve,o.seg??80,r,10,false),mat,st);
+ m.userData.curve=curve;return m;}
+function glow(st,pos,color,scale,op=.8){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GT,color,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}));sp.position.copy(pos);sp.scale.setScalar(scale);st.g.add(sp);sp.userData.pulse=Math.random()*6;glows.push(sp);return sp;}
+const glows=[];
+
+/* ---------- flujos de partículas ---------- */
+const flows=[];
+function flow(curve,st,color,n,speed,size=.12,off=new THREE.Vector3()){
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
+ const pts=new THREE.Points(geo,new THREE.PointsMaterial({map:GT,color,size,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true}));
+ pts.frustumCulled=false;st.g.add(pts);
+ const t=[...Array(n)].map((_,i)=>i/n);flows.push({curve,pts,t,speed,n,off});return pts;}
+function curveOf(m){return m.userData.curve;}
+
+/* ---------- forma de riñón ---------- */
+function kidneyGeo(mdir,sc=1){
+ const g=new THREE.SphereGeometry(1,56,40);const p=g.attributes.position;
+ for(let i=0;i<p.count;i++){let x=p.getX(i)*.68,y=p.getY(i)*1.25,z=p.getZ(i)*.5;
+  const m=x*mdir;if(m>0){const k=Math.exp(-(y*y)/.22)*Math.exp(-(z*z)/.4);x-=mdir*(m*.55*k+.0);}
+  p.setXYZ(i,x*sc,y*sc,z*sc);}
+ g.computeVertexNormals();return g;}
+
+/* =====================================================
+   ESTACIÓN PRINCIPAL: anatomía
+   ===================================================== */
+const M=ST.main;
+const kPos={R:new THREE.Vector3(-2.35,.95,-.3),L:new THREE.Vector3(2.35,1.45,-.3)};
+function kidney(side,key,label){
+ const mdir=side==='L'?-1:1; // lado medial
+ const m=mesh(kidneyGeo(mdir),holo(C.coral,{opacity:.7,power:2.4,core:.2,pulse:.25}),M,kPos[side],C.amber);
+ glow(M,kPos[side],C.amber,2.4,.35);
+ part(key,M,m,{tag:'Órgano · par',t:'Riñón',txt:['Son dos órganos con forma de frijol. Filtran la sangre y fabrican la orina.','Cada día filtran unos 180 L de plasma, recuperan cerca del 99 % y eliminan solo 1–2 L de orina.','Además ayudan a controlar la presión, fabrican eritropoyetina y activan la vitamina D.'],go:1,goTxt:'Entrar al riñón →'},label);
+ // suprarrenal
+ const sg=new THREE.ConeGeometry(.55,.5,4);const sa=mesh(sg,holo(C.gold,{opacity:.7,core:.3}),M,kPos[side].clone().add(new THREE.Vector3(mdir*-.0,1.62,0)));
+ sa.scale.set(1,.7,.7);sa.rotation.y=Math.PI/4;
+ part('supra'+side,M,sa,{tag:'Glándula endocrina',t:'Suprarrenal',txt:['Una glándula pequeña sobre cada riñón, como un sombrerito.','Su corteza libera aldosterona: una hormona que hace al riñón retener sodio (y agua) y sacar potasio.'],go:5,goTxt:'Ver hormonas →'},side==='R'?'Suprarrenal':null);
+ return m;}
+kidney('R','kidneyR','Riñón derecho');kidney('L','kidneyL','Riñón izquierdo');
+// aorta (rojo) y cava (azul)
+const aorta=tube([[.38,6,-.1],[.38,3,-.1],[.38,0,-.1],[.38,-2.4,-.05],[.9,-3.5,.1],[1.4,-5,.3]],.22,C.art,M);
+const aortaB=tube([[.38,-2.4,-.05],[-.2,-3.5,.1],[-.9,-5,.3]],.16,C.art,M);
+part('aorta',M,[aorta,aortaB],{tag:'Vaso · arteria',t:'Aorta',txt:['La arteria más grande del cuerpo. Baja por el abdomen llevando sangre oxigenada.','De ella salen las arterias renales. Los riñones reciben cerca de 20–25 % del gasto cardíaco: ¡mucha sangre para filtrar!'],view:'aorta'},'Aorta');
+const cava=tube([[-.5,6,-.1],[-.5,3,-.1],[-.5,0,-.1],[-.5,-2.4,-.05],[-1,-3.6,.1],[-1.5,-5,.3]],.27,C.vein,M);
+const cavaB=tube([[-.5,-2.4,-.05],[.1,-3.6,.1],[.8,-5,.3]],.18,C.vein,M);
+part('cava',M,[cava,cavaB],{tag:'Vaso · vena',t:'Vena cava',txt:['La vena grande que recoge la sangre de la parte baja del cuerpo y la regresa al corazón.','Aquí desemboca la vena renal, que lleva la sangre ya filtrada y limpia de los riñones.']},'Vena cava');
+// arterias y venas renales
+const hil={R:new THREE.Vector3(-1.95,.95,-.3),L:new THREE.Vector3(1.95,1.45,-.3)};
+const raR=tube([[.32,1.1,-.1],[-.6,1.05,-.15],[-1.3,1,-.25],[hil.R.x,hil.R.y+.08,-.3]],.1,C.art,M);
+const raL=tube([[.44,1.5,-.1],[1,1.5,-.15],[1.5,1.5,-.25],[hil.L.x,hil.L.y+.08,-.3]],.1,C.art,M);
+part('arteriaRenal',M,[raR,raL],{tag:'Vaso · arteria',t:'Arteria renal',txt:['Lleva sangre de la aorta al riñón; entra por el hilio.','Dentro del riñón se ramifica hasta llegar a cada nefrona por la arteriola aferente.'],go:2,goTxt:'Ver la nefrona →'},'Arteria renal');
+const rvR=tube([[hil.R.x,hil.R.y-.1,-.2],[-1.3,.8,.05],[-.8,.75,.15],[-.5,.78,0]],.13,C.vein,M);
+const rvL=tube([[hil.L.x,hil.L.y-.1,-.2],[1.3,1.3,.15],[.3,1.15,.2],[-.45,1.1,0]],.13,C.vein,M);
+part('venaRenal',M,[rvR,rvL],{tag:'Vaso · vena',t:'Vena renal',txt:['Saca la sangre limpia del riñón y la lleva a la vena cava.','Junto con la arteria y el uréter, atraviesa el hilio: la “puerta” del riñón.']},'Vena renal');
+// uréteres
+const urR=tube([[hil.R.x,hil.R.y-.35,-.1],[-1.7,-.5,-.05],[-1.2,-2,0],[-.8,-3.5,.2],[-.3,-4.3,.35]],.07,C.amber,M);
+const urL=tube([[hil.L.x,hil.L.y-.35,-.1],[1.7,-.2,-.05],[1.25,-2,0],[.8,-3.5,.2],[.3,-4.3,.35]],.07,C.amber,M);
+part('ureteres',M,[urR,urL],{tag:'Vía urinaria',t:'Uréteres',txt:['Dos tubos musculares que llevan la orina del riñón a la vejiga.','Su pared se contrae en ondas (peristalsis): la orina no cae sola, ¡es empujada!']},'Uréter');
+// vejiga y uretra
+const vej=mesh(new THREE.SphereGeometry(1,40,28),holo(C.amber,{opacity:.65,core:.2,power:2}),M,new THREE.Vector3(0,-4.95,.4),C.amber);vej.scale.set(1.05,.85,.85);
+glow(M,new THREE.Vector3(0,-4.95,.4),C.amber,2.4,.35);
+part('vejiga',M,vej,{tag:'Vía urinaria',t:'Vejiga',txt:['Un saco de músculo liso que almacena la orina hasta que la sacamos.','Se estira al llenarse y se contrae al vaciarse.'],view:'vejiga',go:7,goTxt:'Ver vías urinarias →'},'Vejiga');
+const ure=tube([[0,-5.7,.4],[0,-6.3,.45],[0,-7,.5]],.1,C.amber,M);
+part('uretra',M,ure,{tag:'Vía urinaria',t:'Uretra',txt:['El tubo final que saca la orina al exterior.','Es más corta en la mujer: por eso sus infecciones urinarias y el sondaje son más frecuentes.']},'Uretra');
+// flujo sangre principal
+flow(curveOf(aorta),M,C.art,22,.12,.2);flow(curveOf(aortaB),M,C.art,8,.1,.16);
+flow(curveOf(cava),M,C.vein,22,-.1,.22);flow(curveOf(cavaB),M,C.vein,8,-.09,.18);
+flow(curveOf(raR),M,C.art,6,.15,.14);flow(curveOf(raL),M,C.art,6,.15,.14);
+flow(curveOf(rvR),M,C.vein,6,.12,.15);flow(curveOf(rvL),M,C.vein,7,.12,.15);
+flow(curveOf(urR),M,C.gold,6,.05,.13);flow(curveOf(urL),M,C.gold,6,.05,.13);
+
+/* =====================================================
+   ESTACIÓN K: riñón por dentro
+   ===================================================== */
+const K=ST.K;
+const KS=3.3;
+const cortex=mesh(kidneyGeo(-1,KS),holo(C.coral,{opacity:.45,power:2.8,core:.08,pulse:.15}),K,new THREE.Vector3(0,0,0),C.coral);
+part('corteza',K,cortex,{tag:'Capa externa',t:'Corteza',txt:['La capa de afuera del riñón.','Aquí están los corpúsculos renales (los filtros) y los túbulos contorneados: casi toda la filtración y mucha reabsorción pasan aquí.'],go:2,goTxt:'Ver la nefrona →'},'Corteza renal');
+// pirámides
+const pyrMat=holo(C.amber,{opacity:.8,core:.25,power:1.8});
+const pyrs=[];
+for(let i=0;i<7;i++){const a=(i/6-.5)*2.5; // ángulo
+ const cone=new THREE.ConeGeometry(.55,1.9,5);
+ const m=mesh(cone,holo(C.amber,{opacity:.75,core:.25,power:1.8}),K,new THREE.Vector3());
+ // la punta (papila) apunta hacia el hilio (-x)
+ const dir=new THREE.Vector3(-Math.cos(a)*.9,Math.sin(a)*1.1,0).normalize();
+ m.position.copy(dir.clone().multiplyScalar(-0)).add(new THREE.Vector3(.5,0,0)).add(dir.clone().multiplyScalar(1.45)).setX(m.position.x).multiplyScalar(1);
+ m.position.set(.55-0.0+dir.x*1.45*-1*-1,dir.y*1.75,0);
+ m.position.x=.95+dir.x*1.15; // hacia la parte media
+ m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().multiplyScalar(-1).negate().negate());
+ // cono: punta en +Y local. Queremos punta hacia el centro del hilio (dirección = -(posición - hilio))
+ const hilio=new THREE.Vector3(-1.1,0,0);const toH=hilio.clone().sub(m.position).normalize();
+ m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),toH);
+ pyrs.push(m);}
+part('piramides',K,pyrs,{tag:'Capa interna',t:'Médula y pirámides',txt:['La médula tiene forma de pirámides. Dentro van las asas de Henle y los conductos colectores.','La punta de cada pirámide se llama papila: de ahí gotea la orina hacia los cálices.','La médula es cada vez más “salada” hacia la papila (de ~300 a ~1 200 mOsm/L): así se concentra la orina.']},'Pirámides (médula)');
+// cálices y pelvis
+const calMat=holo(C.gold,{opacity:.7,core:.35,power:1.6});
+const cals=[];pyrs.forEach(p=>{const toH=new THREE.Vector3(-1.1,0,0).sub(p.position).normalize();
+ const tip=p.position.clone().add(toH.clone().multiplyScalar(.95));
+ const c=mesh(new THREE.SphereGeometry(.26,16,12),holo(C.gold,{opacity:.7,core:.35,power:1.6}),K,tip);cals.push(c);});
+part('calices',K,cals,{tag:'Vía colectora',t:'Cálices',txt:['Pequeñas copas que recogen la orina de las papilas.','Primero los cálices menores, que se unen en cálices mayores.']},'Cálices');
+const pelvis=mesh(new THREE.SphereGeometry(.62,24,18),holo(C.gold,{opacity:.75,core:.4,power:1.5}),K,new THREE.Vector3(-1.75,0,0));pelvis.scale.set(.9,1.2,.8);
+const kur=tube([[-2.2,0,0],[-2.9,-1,0],[-3.3,-3,0],[-3.4,-5,0]],.18,C.amber,K);
+part('pelvis',K,[pelvis,kur],{tag:'Vía colectora',t:'Pelvis renal',txt:['Un espacio con forma de embudo que reúne la orina de todos los cálices.','Se continúa con el uréter, que la lleva a la vejiga.','Por el hilio entran la arteria renal y salen la vena renal y el uréter.']},'Pelvis renal');
+const kar=tube([[-6,2.3,0],[-4.4,1.6,0],[-3,.7,0],[-2.1,.35,0]],.16,C.art,K);
+const kvn=tube([[-2.1,-.3,.2],[-3,-.8,.2],[-4.4,-1.8,.2],[-6,-2.6,.2]],.2,C.vein,K);
+part('hilio',K,[kar,kvn],{tag:'Puerta del riñón',t:'Hilio renal',txt:['La “puerta” del riñón: por ahí entra la arteria renal (roja) y salen la vena renal (azul) y el uréter.']},'Hilio');
+flow(curveOf(kar),K,C.art,10,.12,.2);flow(curveOf(kvn),K,C.vein,10,-.1,.22);flow(curveOf(kur),K,C.gold,10,.06,.16);
+glow(K,new THREE.Vector3(0,0,0),C.amber,9,.28);
+
+/* =====================================================
+   ESTACIÓN N: nefrona
+   ===================================================== */
+const N=ST.N;
+// zonas corteza / médula
+const zC=mesh(new THREE.PlaneGeometry(16,6.4),holo(C.coral,{opacity:.12,core:.5,power:1}),N,new THREE.Vector3(-1,3.1,-1.2));
+const zM=mesh(new THREE.PlaneGeometry(16,6.4),holo(C.amber,{opacity:.1,core:.5,power:1}),N,new THREE.Vector3(-1,-3.3,-1.2));
+const zl1=document.createElement('div');
+// glomérulo
+const glomPts=[];for(let i=0;i<26;i++){const u=i/25*Math.PI*6,r=.45+.15*Math.sin(i*1.7);glomPts.push([-3.6+Math.cos(u)*r*Math.cos(i*.7),3.2+Math.sin(u)*r,Math.sin(i*1.3)*.4]);}
+const glom=tube(glomPts,.07,C.art,N,{seg:200,opacity:.9});
+const gcap=mesh(new THREE.SphereGeometry(.95,32,24,0,Math.PI*2,0,Math.PI*.82),holo(C.cy,{opacity:.45,power:2,core:.1}),N,new THREE.Vector3(-3.6,3.2,0),C.cy);gcap.rotation.set(0,0,-Math.PI/2.2);
+part('glomerulo',N,glom,{tag:'Nefrona · 1',t:'Glomérulo',txt:['Un ovillo de capilares dentro de la cápsula. La sangre pasa a presión y se “cuela” el plasma.','Es el filtro: deja pasar agua, sales, glucosa y urea. No deja pasar células ni proteínas grandes como la albúmina.','Es la primera de las dos redes de capilares: presión alta para filtrar.'],go:3,goTxt:'Ver la filtración →'},'Glomérulo');
+part('bowman',N,gcap,{tag:'Nefrona · 1',t:'Cápsula de Bowman',txt:['La copa que rodea al glomérulo y recoge lo filtrado.','Glomérulo + cápsula = corpúsculo renal. Lo que cae aquí todavía no es orina.'],go:3,goTxt:'Ver la filtración →'},'Cápsula de Bowman');
+const aff=tube([[-8,5.6,0],[-6.5,4.9,0],[-5,4.2,0],[-4.2,3.7,0]],.19,C.art,N);
+const eff=tube([[-4.1,2.7,0],[-4.9,2.3,0],[-5.8,1.8,0],[-5.8,.8,.3]],.11,C.art,N);
+part('aferente',N,aff,{tag:'Nefrona · vaso',t:'Arteriola aferente',txt:['Trae la sangre al glomérulo. Es más ancha.','Los antiinflamatorios (AINE, como ibuprofeno) la cierran y bajan la filtración: por eso se pregunta siempre por ellos.']},'Aferente');
+part('eferente',N,eff,{tag:'Nefrona · vaso',t:'Arteriola eferente',txt:['Saca la sangre del glomérulo. Es más estrecha.','Esa estrechez mantiene alta la presión dentro del glomérulo, y así sigue filtrando.']},'Eferente');
+// túbulo proximal
+const tcp=tube([[-2.7,3.2,0],[-1.6,3.9,.3],[-.6,3.2,-.2],[.3,3.9,.3],[.9,2.9,0],[.5,1.9,.2],[1.2,1.1,0],[1,0,0]],.2,C.amber,N,{seg:160,pulse:.8});
+part('tcp',N,tcp,{tag:'Nefrona · 2',t:'Túbulo proximal',txt:['Es el gran recuperador: reabsorbe cerca del 65 % del sodio y del agua, toda la glucosa y los aminoácidos, y casi todo el bicarbonato.','Si hay demasiada glucosa en sangre (más de ~180 mg/dL), no alcanza a recuperarla y aparece glucosa en la orina.'],go:4,goTxt:'Ver reabsorción →'},'Túbulo proximal (TCP)');
+// asa de Henle
+const henleD=tube([[1,0,0],[1.1,-1.5,0],[1.2,-3.2,0],[1.3,-5,0],[1.8,-6.2,0]],.12,C.amber,N);
+const henleU=tube([[1.8,-6.2,0],[2.4,-5,0],[2.5,-3,0],[2.6,-1,0],[2.7,1.2,0]],.15,C.coral,N);
+part('henle',N,[henleD,henleU],{tag:'Nefrona · 3',t:'Asa de Henle',txt:['Un tubo en forma de U que se hunde en la médula.','Rama que baja: sale agua. Rama que sube: salen sodio y cloro, pero no agua.','Así crea el gradiente salado que permite concentrar la orina. La furosemida (diurético) actúa en la rama ascendente.'],go:4,goTxt:'Ver reabsorción →'},'Asa de Henle');
+// túbulo distal
+const tcd=tube([[2.7,1.2,0],[2.8,2.6,0],[1.6,4.3,.3],[-1.2,4.7,.2],[-2.3,4.5,0],[-1,5,.3],[1,4.9,.2],[3.4,4.6,0],[4.6,4.2,0]],.13,C.coral,N,{seg:160});
+part('tcd',N,tcd,{tag:'Nefrona · 4',t:'Túbulo distal',txt:['Hace el ajuste fino: reabsorbe sodio y calcio, y secreta potasio e hidrógeno.','Pasa pegado al glomérulo (aparato yuxtaglomerular), donde la mácula densa “mide” el sodio.'],go:4,goTxt:'Ver reabsorción →'},'Túbulo distal (TCD)');
+// colector
+const col=tube([[4.6,4.2,0],[4.6,2,0],[4.7,-1,0],[4.8,-4,0],[4.8,-7,0]],.22,C.gold,N);
+part('colector',N,col,{tag:'Nefrona · 5',t:'Conducto colector',txt:['Recibe el líquido de varias nefronas y baja por la médula.','Decide cuánta agua se devuelve a la sangre: con ADH deja salir agua y la orina sale concentrada; sin ADH, abundante y clara.','Con aldosterona reabsorbe sodio y secreta potasio.'],go:5,goTxt:'Ver hormonas →'},'Conducto colector');
+// mácula densa / yuxtaglomerular
+const jg=mesh(new THREE.SphereGeometry(.2,16,12),holo(C.cy,{opacity:.9,core:.6}),N,new THREE.Vector3(-3.9,4.25,0));
+part('jg',N,jg,{tag:'Aparato yuxtaglomerular',t:'Mácula densa y células JG',txt:['La mácula densa (en el túbulo) mide el sodio. Las células yuxtaglomerulares (en la aferente) fabrican renina.','Cuando baja la presión, liberan renina y arranca el sistema renina–angiotensina–aldosterona.'],go:5,goTxt:'Ver SRAA →'},'Yuxtaglomerular');
+// capilares peritubulares
+const peri=tube([[-5.8,.8,.3],[-3,1.9,.5],[-.2,1.4,.5],[1.6,-.4,.5],[1.9,-2.5,.5],[1.9,-4.8,.5],[3.6,-5.2,.5],[3.7,-2,.5],[3.7,2.2,.5],[1,5.9,.6],[-4,6,.6]],.09,C.vein,N,{seg:200,opacity:.7});
+part('peri',N,peri,{tag:'Segunda red capilar',t:'Capilares peritubulares',txt:['Una red de capilares de presión baja que rodea los túbulos.','Aquí regresa a la sangre lo que se reabsorbe: agua, sodio, glucosa… Y de aquí sale lo que se secreta hacia el túbulo.']},'Capilares peritubulares');
+// flujos nefrona
+flow(curveOf(aff),N,C.art,10,.1,.16);flow(curveOf(eff),N,C.art,5,.1,.14);flow(curveOf(glom),N,C.art,18,.05,.12);
+flow(curveOf(tcp),N,C.gold,26,.045,.1);flow(curveOf(henleD),N,C.gold,10,.04,.09);flow(curveOf(henleU),N,C.gold,12,.04,.09);flow(curveOf(tcd),N,C.gold,18,.04,.09);flow(curveOf(col),N,C.amber,16,.035,.11);
+flow(curveOf(peri),N,C.vein,40,.03,.11);
+// reabsorción (de túbulo a capilar) y secreción
+function xfer(a,b,color,n){const c=new THREE.QuadraticBezierCurve3(new THREE.Vector3(...a),new THREE.Vector3((a[0]+b[0])/2,(a[1]+b[1])/2,.4),new THREE.Vector3(...b));flow(c,N,color,n,.14,.13);}
+xfer([.8,3.0,0],[.2,1.6,.5],C.cy,6);xfer([1.1,.6,0],[1.8,.1,.5],C.cy,5);xfer([2.5,-2,0],[3.6,-2,.5],C.cy,5);xfer([4.6,0,0],[3.7,0,.5],C.cy,5);
+xfer([-1.3,5.6,.5],[-1.2,4.7,.2],C.amber,5);xfer([3.5,3.5,.5],[3.4,4.6,0],C.amber,4); // secreción: sangre → túbulo
+glow(N,new THREE.Vector3(-3.6,3.2,0),C.cy,3,.35);
+
+/* =====================================================
+   ESTACIÓN F: filtración (barrera + presiones)
+   ===================================================== */
+const F=ST.F;
+const sl=[['Endotelio con poros',1.6,C.art],['Membrana basal',0,C.amber],['Podocitos (hendiduras)',-1.6,C.cy]];
+sl.forEach(([n,y,c],i)=>{const m=mesh(new THREE.BoxGeometry(7,.28,3.6,14,1,6),holo(c,{opacity:.28,core:.06,power:2.6}),F,new THREE.Vector3(0,y,0),c);
+ const txt=[['Primera capa del capilar glomerular. Tiene muchos poros: pasan agua y solutos pequeños.'],['Una malla gelatinosa en el medio. Frena las proteínas grandes.'],['Células con “pies” que dejan hendiduras muy estrechas. Es la última barrera antes de la cápsula de Bowman.']][i];
+ part('barrera'+i,F,m,{tag:'Barrera de filtración · capa '+(i+1),t:n,txt},n);});
+const sm=new THREE.Group();
+const fsmall=[],fbig=[];
+for(let i=0;i<70;i++){fsmall.push({x:(rnd()-.5)*6,z:(rnd()-.5)*3,y:3.2+rnd()*-1,s:.8+rnd()*.8,ph:rnd()*9});}
+const fgeo=new THREE.BufferGeometry();fgeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(70*3),3));
+const fpts=new THREE.Points(fgeo,new THREE.PointsMaterial({map:GT,color:C.cy,size:.18,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));fpts.frustumCulled=false;F.g.add(fpts);
+for(let i=0;i<14;i++)fbig.push({x:(rnd()-.5)*6,z:(rnd()-.5)*3,y:3.4+rnd()*1.2,ph:rnd()*9});
+const bgeo=new THREE.BufferGeometry();bgeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(14*3),3));
+const bpts=new THREE.Points(bgeo,new THREE.PointsMaterial({map:GT,color:C.art,size:.55,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));bpts.frustumCulled=false;F.g.add(bpts);
+// flechas de presión
+function arrow(x,len,dirDown,color,key,info,lbl){const g=new THREE.Group();
+ const mat=holo(color,{opacity:.9,core:.5});const sh=new THREE.CylinderGeometry(.12,.12,len,12),hd=new THREE.ConeGeometry(.3,.5,12);
+ const a=new THREE.Mesh(sh,mat),b=new THREE.Mesh(hd,mat);F.mats.push(mat);
+ a.position.y=0;b.position.y=dirDown?-len/2-.2:len/2+.2;if(dirDown)b.rotation.x=Math.PI;
+ g.add(a,b);g.position.set(x,dirDown?5.5-len/2:1.2+len/2-3.5,0);F.g.add(g);
+ const p=part(key,F,[a,b],info,lbl);return g;}
+arrow(-5,3,true,C.gold,'pGlom',{tag:'Presión · a favor',t:'55 mmHg',txt:['La presión de la sangre dentro del glomérulo. Empuja el plasma hacia afuera.','Es alta porque la arteriola eferente es estrecha.']},'55 mmHg glomerular');
+arrow(5.2,1.4,false,C.art,'pCaps',{tag:'Presión · en contra',t:'15 mmHg',txt:['La presión del líquido que ya está dentro de la cápsula. Frena la filtración.']},'15 mmHg cápsula');
+arrow(6.4,2.2,false,C.vein,'pOnc',{tag:'Presión · en contra',t:'30 mmHg',txt:['Presión oncótica: las proteínas de la sangre “jalan” el agua y la retienen.']},'30 mmHg proteínas');
+const tfg=mesh(new THREE.IcosahedronGeometry(.9,1),holo(C.gold,{opacity:.8,core:.5,power:1.4}),F,new THREE.Vector3(-5,-2.8,0),C.gold);
+part('tfg',F,tfg,{tag:'Cálculo',t:'TFG',txt:['Tasa de filtración glomerular: el volumen que se filtra por minuto, ≈ 125 mL/min.','125 × 1 440 min ≈ 180 L al día.','Presión neta = 55 − (15 + 30) = 10 mmHg. Si baja la presión de la sangre, baja la TFG y baja la orina. Una TFG menor de 60 por 3 meses o más sugiere enfermedad renal crónica.']},'TFG ≈ 125 mL/min');
+const aut=mesh(new THREE.OctahedronGeometry(.7),holo(C.cy,{opacity:.7,core:.5}),F,new THREE.Vector3(5.2,-2.8,0));
+part('auto',F,aut,{tag:'Control',t:'Autorregulación',txt:['El riñón mantiene la TFG casi constante aunque la presión arterial cambie dentro de un rango amplio.','Por debajo de ese rango, la filtración cae. Proteínas o sangre en la orina indican que la barrera está dañada.']},'Autorregulación');
+
+/* =====================================================
+   ESTACIÓN H: hormonas / SRAA
+   ===================================================== */
+const H=ST.H;
+function node(key,pos,color,tag,t,txt,label,sz=.75,geo){const m=mesh(geo||new THREE.IcosahedronGeometry(sz,1),holo(color,{opacity:.85,core:.45,power:1.5}),H,new THREE.Vector3(...pos),color);
+ glow(H,new THREE.Vector3(...pos),color,sz*3.4,.4);part(key,H,m,{tag,t,txt},label);return m;}
+const nBaja=node('hBaja',[-9,0,0],C.vein,'Paso 0','Baja la presión',['Baja la presión arterial o llega poco sodio al riñón. El riñón lo detecta.'],'Presión baja',.8,new THREE.OctahedronGeometry(.8));
+const nRen=node('hRenina',[-5,0,0],C.coral,'Paso 1','Renina',['Las células yuxtaglomerulares del riñón liberan renina.','Es la que inicia toda la cadena.'],'1 · Renina (riñón)');
+const nAng=node('hAng',[-1,0,0],C.cy,'Paso 2','Angiotensina II',['La renina ayuda a formar angiotensina I; la ECA (en el pulmón) la convierte en angiotensina II.','Es la hormona activa del sistema.'],'2 · Angiotensina II (ECA, pulmón)');
+const nVas=node('hVas',[3,2.2,0],C.art,'Paso 3a','Vasoconstricción',['La angiotensina II aprieta los vasos sanguíneos. La presión sube enseguida.'],'3a · Vasoconstricción');
+const nAld=node('hAld',[3,-2.2,0],C.gold,'Paso 3b','Aldosterona',['La corteza suprarrenal libera aldosterona.','Actúa en el túbulo distal final y el colector: reabsorbe sodio (el agua lo sigue) y secreta potasio. Sube el volumen y baja el potasio.'],'3b · Aldosterona (suprarrenal)');
+const nSub=node('hSube',[7.5,0,0],C.art,'Resultado','Sube la presión',['Más volumen y vasos apretados: la presión arterial sube y el riñón vuelve a recibir sangre.','La angiotensina II también libera ADH y da sed.'],'Presión arterial ↑',.9,new THREE.OctahedronGeometry(.9));
+const cs=[[nBaja,nRen],[nRen,nAng],[nAng,nVas],[nAng,nAld],[nVas,nSub],[nAld,nSub]];
+cs.forEach(([a,b])=>{const t=tube([[a.position.x,a.position.y,0],[(a.position.x+b.position.x)/2,(a.position.y+b.position.y)/2+.4,.3],[b.position.x,b.position.y,0]],.06,C.cy,H,{seg:30,opacity:.7});flow(curveOf(t),H,C.cy,6,.12,.14);});
+// ADH, ANP, EPO, vitamina D
+const nADH=node('hADH',[-6,-5,0],C.vein,'Hormona','ADH',['La libera la hipófisis cuando sube la osmolaridad o baja el volumen (ej.: deshidratación).','El colector devuelve más agua a la sangre: orina concentrada y poca. Sin ADH (diabetes insípida), orina abundante y clara.'],'ADH (hipófisis)',.6);
+const nANP=node('hANP',[-2,-5,0],C.art,'Hormonas del freno','ANP y BNP',['Las libera el corazón cuando hay exceso de volumen.','Eliminan sodio y agua y frenan renina, aldosterona y ADH.'],'ANP / BNP (corazón)',.6);
+const nEPO=node('hEPO',[2,-5,0],C.coral,'Función endocrina','Eritropoyetina',['El riñón la fabrica cuando detecta poco oxígeno. Estimula a la médula ósea para hacer glóbulos rojos.','Si el riñón falla: anemia.'],'EPO',.6);
+const nVD=node('hVD',[6,-5,0],C.gold,'Función endocrina','Vitamina D activa',['El riñón activa la vitamina D (calcitriol). Así el intestino absorbe calcio y el hueso se mantiene fuerte.','Si el riñón falla: calcio bajo y huesos débiles.'],'Vitamina D (calcitriol)',.6);
+
+/* =====================================================
+   ESTACIÓN A: ácido-base
+   ===================================================== */
+const A=ST.A;
+const phs=[['Acidosis','pH < 7.35',-4.2,C.art,5.5,['El pH de la sangre baja de 7.35.','Respiratoria: sube el pCO₂ (asma grave, EPOC). Metabólica: baja el HCO₃⁻ (diarrea, cetoacidosis, enfermedad renal crónica).']],
+ ['Normal','7.35 – 7.45',0,C.cy,3,['pH 7.35–7.45; pCO₂ 35–45 mmHg; HCO₃⁻ 22–26 mEq/L.','El pulmón controla el CO₂ (ácido) y responde en minutos. El riñón elimina H⁺ y reabsorbe HCO₃⁻ (base) y responde en horas o días.']],
+ ['Alcalosis','pH > 7.45',4.2,C.vein,5.5,['El pH de la sangre sube de 7.45.','Respiratoria: baja el pCO₂ (hiperventilación, ansiedad). Metabólica: sube el HCO₃⁻ (vómito persistente).']]];
+phs.forEach(([n,sub,x,c,w,txt],i)=>{const m=mesh(new THREE.BoxGeometry(i===1?3:5.4,.8,1.6,12,2,4),holo(c,{opacity:.7,core:.3,power:1.4}),A,new THREE.Vector3(i===1?0:x*1.3+(i===0?-0.0:0.0),0,0),c);
+ m.position.x=[-4.3,0,4.3][i];part('ph'+i,A,m,{tag:sub,t:n,txt},n+' · '+sub);});
+const mk=mesh(new THREE.ConeGeometry(.3,.7,4),holo(C.gold,{opacity:.95,core:.8}),A,new THREE.Vector3(0,1.2,0));mk.rotation.x=Math.PI;
+glow(A,new THREE.Vector3(0,1.2,0),C.gold,2,.6);
+const lung=mesh(new THREE.SphereGeometry(.9,24,18),holo(C.cy,{opacity:.6,core:.2}),A,new THREE.Vector3(-3,4,0),C.cy);lung.scale.set(.8,1.2,.6);
+const lung2=mesh(new THREE.SphereGeometry(.9,24,18),holo(C.cy,{opacity:.6,core:.2}),A,new THREE.Vector3(-1.8,4,0),C.cy);lung2.scale.set(.8,1.2,.6);
+part('pulmon',A,[lung,lung2],{tag:'Regula el CO₂',t:'Pulmón',txt:['Saca el CO₂ (ácido) al respirar. Responde en minutos.','Compensa los trastornos metabólicos.']},'Pulmón · minutos');
+const rk=mesh(kidneyGeo(-1,.9),holo(C.coral,{opacity:.7,core:.25}),A,new THREE.Vector3(2.8,4,0),C.coral);
+part('rkA',A,rk,{tag:'Regula H⁺ y HCO₃⁻',t:'Riñón (ácido-base)',txt:['Elimina H⁺ y reabsorbe HCO₃⁻ (base). Responde en horas o días.','Compensa los trastornos respiratorios.','Regla ROME: pH y pCO₂ en sentidos opuestos = respiratorio; pH y HCO₃⁻ en el mismo sentido = metabólico.']},'Riñón · horas–días');
+
+/* =====================================================
+   ESTACIÓN P: patologías / falla renal / enfermería
+   ===================================================== */
+const P=ST.P;
+const pre=mesh(new THREE.CylinderGeometry(.5,.5,5,20,1,true),holo(C.art,{opacity:.8,core:.3,pulse:.6}),P,new THREE.Vector3(-8,0,0));pre.rotation.z=Math.PI/2;
+part('prerrenal',P,pre,{tag:'LRA · antes del riñón',t:'Prerrenal',txt:['Llega poca sangre al riñón: hemorragia, deshidratación, sepsis, insuficiencia cardíaca.','Mejora al reponer el volumen.']},'Prerrenal: poca sangre');
+const rn=mesh(kidneyGeo(1,1.6),holo(C.coral,{opacity:.75,core:.25}),P,new THREE.Vector3(-1.5,0,0),C.coral);
+for(let i=0;i<5;i++){const x=mesh(new THREE.IcosahedronGeometry(.18+.08*rnd(),0),holo(C.gold,{opacity:.9,core:.7}),P,new THREE.Vector3(-1.5+(rnd()-.3)*1.4,(rnd()-.5)*2.2,.8));x.userData.k='dmg';}
+part('renalP',P,rn,{tag:'LRA · en el riñón',t:'Renal',txt:['El tejido está dañado: isquemia prolongada (necrosis tubular aguda), toxinas, glomerulonefritis.','Se sospecha por creatinina que sube ≥ 0.3 mg/dL en 48 h o diuresis < 0.5 mL/kg/h durante 6 h.']},'Renal: tejido dañado');
+const pos=tube([[1.8,.6,0],[3.2,.6,0],[4.6,.2,0],[6,-.6,0],[7.5,-1.8,0]],.2,C.amber,P);
+const stone=mesh(new THREE.DodecahedronGeometry(.42),holo(C.gold,{opacity:.95,core:.8}),P,new THREE.Vector3(4.6,.2,0));
+part('posrenal',P,[pos,stone],{tag:'LRA · después del riñón',t:'Posrenal',txt:['La orina no puede salir: cálculos, próstata aumentada, sonda obstruida.','Mejora al quitar la obstrucción. Si un paciente con sonda no orina: primero revisar la sonda (acodada, coágulos) y luego avisar.']},'Posrenal: obstrucción');
+flow(curveOf(pre.userData.curve?pre:pos),P,C.gold,6,.05,.13);
+const preC=new THREE.LineCurve3(new THREE.Vector3(-10.5,0,0),new THREE.Vector3(-5.5,0,0));flow(preC,P,C.art,8,.12,.18);
+const erc=node2('erc',[-6,-5,0],C.coral,'Enfermedad renal crónica','ERC',['Daño renal o TFG menor de 60 mL/min durante 3 meses o más. Causas principales: diabetes e hipertensión.','Complicaciones: anemia, hiperpotasemia, acidosis metabólica, edema e hipertensión, y huesos débiles.','La diálisis (hemodiálisis o peritoneal) sustituye el filtro cuando hay hiperpotasemia grave, acidosis, sobrecarga de líquido, uremia o intoxicación que no responden al tratamiento.'],'ERC · TFG < 60');
+const kk=node2('k',[-1.5,-5,0],C.art,'Electrolito','Potasio',['Normal: 3.5–5.0 mEq/L. Rango estrecho: cambia el ritmo del corazón.','Hiperpotasemia (> 5.0; grave si pasa de 6.0): debilidad, arritmias, onda T alta y picuda. Es una urgencia: se avisa de inmediato.','El KCl se administra diluido y con bomba, nunca en bolo: puede causar paro cardíaco.'],'Potasio 3.5–5.0');
+const dur=node2('diu',[3,-5,0],C.cy,'Vigilancia de enfermería','Diuresis',['Normal: 0.5–1 mL/kg/h. Oliguria: menos de 0.5 mL/kg/h (o < 400 mL al día). Anuria: menos de 100 mL al día.','Ejemplo: un adulto de 70 kg necesita al menos 0.5 × 70 = 35 mL/h.','Se vigila también balance hídrico, peso diario, creatinina y signos como edema o presión alta.'],'Diuresis ≥ 0.5 mL/kg/h');
+function node2(key,pos,color,tag,t,txt,label){const m=mesh(new THREE.IcosahedronGeometry(.75,1),holo(color,{opacity:.85,core:.45,power:1.5}),P,new THREE.Vector3(...pos),color);glow(P,new THREE.Vector3(...pos),color,2.6,.4);part(key,P,m,{tag,t,txt},label);return m;}
+
+/* ---------- partículas de fondo ---------- */
+const bgN=2200,bgp=new Float32Array(bgN*3);
+for(let i=0;i<bgN;i++){bgp[i*3]=(Math.random()-.2)*320-20;bgp[i*3+1]=(Math.random()-.5)*60;bgp[i*3+2]=(Math.random()-.5)*70;}
+const bgg=new THREE.BufferGeometry();bgg.setAttribute('position',new THREE.BufferAttribute(bgp,3));
+const bg=new THREE.Points(bgg,new THREE.PointsMaterial({map:GT,color:0x6fb8ff,size:.22,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));bg.frustumCulled=false;scene.add(bg);
+
+/* ---------- postproceso ---------- */
+const composer=new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.55,.5,.32);composer.addPass(bloom);
+const bokeh=new BokehPass(scene,camera,{focus:17,aperture:.00012,maxblur:.005});composer.addPass(bokeh);
+composer.addPass(new OutputPass());
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);}
+addEventListener('resize',resize);
+
+/* =====================================================
+   Cámara, tween y capítulos
+   ===================================================== */
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let fly=null;
+function flyTo(pos,tgt,dur=2.2){fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:pos.clone(),t1:tgt.clone(),k:0,dur};}
+function stOrigin(k){return new THREE.Vector3(ST[k].x,0,0);}
+const CH=[
+ {n:'Anatomía',t:'El sistema urinario',sub:'Dos riñones, dos uréteres, vejiga y uretra. Dos grandes vasos les llevan y les sacan sangre.',st:'main',pos:[0,.5,17],tgt:[0,-.6,0],reveal:['main']},
+ {n:'Riñón por dentro',t:'Dentro del riñón',sub:'Corteza por fuera, pirámides de médula por dentro y una pelvis que junta la orina.',st:'K',pos:[0,0,15],tgt:[-.3,0,0]},
+ {n:'Nefrona',t:'La nefrona',sub:'La unidad de trabajo del riñón. Hay cerca de un millón en cada uno.',st:'N',pos:[-.5,-.4,19],tgt:[-.5,-.5,0]},
+ {n:'Filtración',t:'Filtración',sub:'La sangre empuja agua y solutos pequeños a través de tres capas. Las células y las proteínas grandes se quedan.',st:'F',pos:[0,3,14],tgt:[0,.8,0]},
+ {n:'Reabsorción y secreción',t:'Reabsorción y secreción',sub:'Casi todo regresa a la sangre. El túbulo también saca lo que sobra: H⁺, K⁺ y fármacos.',st:'N',pos:[1,2.8,10],tgt:[1,2.4,0],dim:true},
+ {n:'Regulación hormonal',t:'Regulación hormonal',sub:'Renina, angiotensina y aldosterona suben la presión. ADH, ANP, EPO y vitamina D completan el control.',st:'H',pos:[-1,1,17],tgt:[-1,-.8,0]},
+ {n:'Ácido-base',t:'Equilibrio ácido-base',sub:'Pulmón y riñón mantienen el pH de la sangre entre 7.35 y 7.45.',st:'A',pos:[0,2.4,15],tgt:[0,2,0]},
+ {n:'Vías urinarias',t:'El camino de la orina',sub:'Colectores → papila → cálices → pelvis → uréter → vejiga → uretra → exterior.',st:'main',pos:[0,-3.5,10],tgt:[0,-2.8,0],reveal:['main']},
+ {n:'Falla renal',t:'Cuando el riñón falla',sub:'Lesión renal aguda: antes, en o después del riñón. Y la enfermedad renal crónica.',st:'P',pos:[-1,1.6,19],tgt:[-1,-1,0]}
+];
+let cur=-1,detail=null,auto=false,autoT=0;
+const AUTO_SEC=11;
+const chs=$('#chs');
+CH.forEach((c,i)=>{const b=document.createElement('button');b.className='chb';b.innerHTML=`<small>${String(i+1).padStart(2,'0')}</small><span>${c.n}</span><i><b></b></i>`;b.onclick=()=>{auto=false;syncPlay();goChapter(i);};chs.appendChild(b);});
+const titleEl=$('#title');
+function setTitle(c,i){
+ titleEl.classList.remove('in');
+ setTimeout(()=>{
+  titleEl.querySelector('.num').textContent=`CAPÍTULO ${String(i+1).padStart(2,'0')} / ${String(CH.length).padStart(2,'0')}`;
+  const h=titleEl.querySelector('h1');h.innerHTML='';
+  [...c.t].forEach((ch,j)=>{const s=document.createElement('span');s.className=ch===' '?'sp':'ch';s.textContent=ch===' '?'':ch;s.style.transitionDelay=(j*.035)+'s';h.appendChild(s);});
+  titleEl.querySelector('p').textContent=c.sub;titleEl.classList.toggle('small',c.t.length>20);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>titleEl.classList.add('in')));},280);}
+function revealStation(k){const st=ST[k];st.reveal=0;}
+function goChapter(i){
+ closeDetail(true);cur=i;const c=CH[i];
+ [...chs.children].forEach((b,j)=>{b.classList.toggle('act',j===i);b.querySelector('b').style.width='0%';});
+ chs.children[i].scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+ const o=stOrigin(c.st);
+ flyTo(new THREE.Vector3(...c.pos).add(o),new THREE.Vector3(...c.tgt).add(o),2.6);
+ revealStation(c.st);setTitle(c,i);autoT=0;
+ $('#back').style.display='none';titleEl.style.opacity='';
+}
+function lightStation(){}
+/* --- detalle (clic) --- */
+const panel=$('#panel');
+function closeDetail(silent){
+ if(detail){const p=parts[detail];setHi(p,0);detail=null;}
+ panel.classList.remove('open');$('#back').style.display='none';titleEl.style.opacity='';
+ if(!silent&&cur>=0){const c=CH[cur];const o=stOrigin(c.st);flyTo(new THREE.Vector3(...c.pos).add(o),new THREE.Vector3(...c.tgt).add(o),1.8);titleEl.style.opacity=1;}
+}
+function setHi(p,v){p.hiT=v;}
+function openPart(key){
+ if(detail&&detail!==key)setHi(parts[detail],0);
+ const p=parts[key];if(!p)return;detail=key;setHi(p,1);
+ // cámara hacia dentro
+ const box=new THREE.Box3();p.objs.forEach(o=>{o.updateWorldMatrix(true,false);box.expandByObject(o);});
+ const ctr=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());
+ const rad=Math.max(sz.length()*.5,.4);
+ const dir=camera.position.clone().sub(controls.target).normalize();
+ if(Math.abs(dir.z)<.35)dir.z=.7;dir.normalize();
+ const dist=Math.min(Math.max(rad*2.4,2.4),16);
+ flyTo(ctr.clone().add(dir.multiplyScalar(dist)).add(new THREE.Vector3(-dist*.18,0,0)),ctr,1.9);
+ // panel
+ const inf=p.info;panel.querySelector('.tag').textContent=inf.tag||'';
+ const h=panel.querySelector('h2');h.innerHTML='';[...inf.t].forEach((ch,j)=>{const s=document.createElement('span');s.className=ch===' '?'sp':'ch';s.textContent=ch===' '?'':ch;s.style.animationDelay=(.25+j*.04)+'s';h.appendChild(s);});
+ $('#ptext').innerHTML=inf.txt.map(t=>`<p>${t}</p>`).join('');
+ const bt=panel.querySelector('.btns');bt.innerHTML='';
+ const b1=document.createElement('button');b1.textContent='← Volver';b1.onclick=()=>closeDetail(false);bt.appendChild(b1);
+ if(inf.go!=null){const b2=document.createElement('button');b2.className='gold';b2.textContent=inf.goTxt||'Seguir →';b2.onclick=()=>goChapter(inf.go);bt.appendChild(b2);}
+ panel.scrollTop=0;panel.classList.add('open');$('#back').style.display='block';titleEl.style.opacity=0;
+ auto=false;syncPlay();
+}
+$('#back').onclick=()=>closeDetail(false);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail(false);if(e.key==='ArrowRight')goChapter(Math.min(cur+1,CH.length-1));if(e.key==='ArrowLeft')goChapter(Math.max(cur-1,0));});
+/* --- picking --- */
+const ray=new THREE.Raycaster();const mouse=new THREE.Vector2();let down=null;let hoverKey=null;
+const cv=renderer.domElement;
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};fly=null;});
+function pick(e){mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mouse,camera);const h=ray.intersectObjects(pickables,false);return h.length?h[0].object.userData.key:null;}
+cv.addEventListener('pointerup',e=>{if(!down)return;const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(mv<6){const k=pick(e);if(k)openPart(k);}});
+cv.addEventListener('pointermove',e=>{if(down)return;const k=pick(e);hoverKey=k;cv.style.cursor=k?'pointer':'grab';});
+/* --- auto-play --- */
+function syncPlay(){$('#play').textContent=auto?'❚❚ Pausa':'▶ Auto';}
+$('#play').onclick=()=>{auto=!auto;syncPlay();if(auto){if(detail)closeDetail(true);if(cur<0||cur===CH.length-1&&autoT>0)goChapter(0);autoT=0;}};
+
+/* =====================================================
+   Bucle
+   ===================================================== */
+const clock=new THREE.Clock();let drift=new THREE.Vector3();const tmp=new THREE.Vector3(),pr=new THREE.Vector3();
+let started=false;
+function updateFlows(t){
+ for(const f of flows){const a=f.pts.geometry.attributes.position;
+  for(let i=0;i<f.n;i++){let u=(f.t[i]+t*f.speed)%1;if(u<0)u+=1;f.curve.getPoint(u,tmp);a.setXYZ(i,tmp.x,tmp.y,tmp.z);}
+  a.needsUpdate=true;}}
+function updateFilt(t){
+ const a=fgeo.attributes.position;for(let i=0;i<70;i++){const p=fsmall[i];let u=((t*.25*p.s+p.ph)%1);const y=3.5-u*7.6;const sx=Math.sin(t*2+p.ph)*.08;a.setXYZ(i,p.x+sx,y,p.z);}a.needsUpdate=true;
+ const b=bgeo.attributes.position;for(let i=0;i<14;i++){const p=fbig[i];const y=p.y+Math.sin(t*1.4+p.ph)*.35;b.setXYZ(i,p.x+Math.sin(t*.5+p.ph)*.9,Math.max(y,2.4),p.z);}b.needsUpdate=true;}
+const tmpDir=new THREE.Vector3();
+function frame(){
+ const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;timeU.value=t;
+ // fly
+ if(fly){fly.k+=dt/fly.dur;const k=Math.min(fly.k,1),e=ease(k);
+  camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.t0,fly.t1,e);if(k>=1)fly=null;}
+ // deriva leve
+ const nd=new THREE.Vector3(Math.sin(t*.23)*.18,Math.sin(t*.31)*.1,Math.cos(t*.19)*.14);
+ camera.position.add(nd.clone().sub(drift));drift.copy(nd);
+ controls.update();
+ if(!fly&&!detail&&!down&&cur>=0){/* órbita muy lenta alrededor del objetivo */
+  const o=camera.position.clone().sub(controls.target);o.applyAxisAngle(new THREE.Vector3(0,1,0),dt*.025);camera.position.copy(controls.target).add(o);}
+ // reveal por estación y resaltado
+ for(const k in ST){const s=ST[k];if(s.reveal<1){s.reveal=Math.min(1,s.reveal+dt*.7);for(const m of s.mats)m.uniforms.uReveal.value=.1+.9*ease(s.reveal);
+   s.g.position.y=(1-ease(s.reveal))*-1.2;}}
+ for(const k in parts){const p=parts[k];const target=p.hiT||0;p.hi+= (target-p.hi)*Math.min(1,dt*6);
+  const hv=(hoverKey===k&&!detail)?.35:0;
+  for(const o of p.objs){if(o.material&&o.material.uniforms)o.material.uniforms.uHi.value=Math.max(p.hi,hv);}
+  if(p.lbl)p.lbl.classList.toggle('on',p.hi>.5);}
+ // auto
+ if(auto&&!detail){autoT+=dt;if(cur>=0)chs.children[cur].querySelector('b').style.width=Math.min(100,autoT/AUTO_SEC*100)+'%';if(autoT>AUTO_SEC)goChapter((cur+1)%CH.length);}
+ for(const g of glows){g.material.opacity=g.material.opacity;g.scale.setScalar(g.scale.x);}
+ for(const g of glows){const s=1+Math.sin(t*1.6+g.userData.pulse)*.06;g.material.rotation=0;g.userData.s0=g.userData.s0||g.scale.x;g.scale.setScalar(g.userData.s0*s);}
+ updateFlows(t);updateFilt(t);
+ bg.rotation.y=t*.004;bg.position.y=Math.sin(t*.1)*.6;
+ mk.position.x=Math.sin(t*.5)*3.4;
+ // latido de riñones
+ const bt=1+Math.sin(t*2)*.008;kPos&&0;
+ // foco
+ bokeh.uniforms.focus.value=camera.position.distanceTo(controls.target);
+ // etiquetas
+ const w=innerWidth,h=innerHeight;
+ const tr=titleEl.getBoundingClientRect(),placed=[];
+ const keys=Object.keys(parts).sort((a,b)=>(parts[b].hi||0)-(parts[a].hi||0));
+ for(const k of keys){const p=parts[k];if(!p.lbl)continue;
+  if(!p.lp){const box=new THREE.Box3();p.objs.forEach(o=>{o.updateWorldMatrix(true,false);box.expandByObject(o);});p.lp=box.getCenter(new THREE.Vector3());p.lp.y+=box.getSize(new THREE.Vector3()).y*.5+.15;}
+  const st=p.st.g;pr.copy(p.lp).add(new THREE.Vector3(0,st.position.y,0)).project(camera);
+  const dist=camera.position.distanceTo(p.lp);
+  const vis=pr.z<1&&pr.z>-1&&Math.abs(pr.x)<1.05&&Math.abs(pr.y)<1.05&&dist<(detail?14:24);
+  const lx=(pr.x*.5+.5)*w,ly=(-pr.y*.5+.5)*h-28,hot=p.hi>.5;let ok=vis;
+  if(ok&&!hot&&lx>tr.left-90&&lx<tr.right+90&&ly>tr.top-16&&ly<tr.bottom+16)ok=false;
+  if(ok)for(const q of placed){if(Math.abs(q[0]-lx)<130&&Math.abs(q[1]-ly)<26){ok=hot;break;}}
+  if(ok)placed.push([lx,ly]);
+  p.lbl.style.opacity=ok?(hot?1:.85):0;
+  p.lbl.style.transform=`translate(${lx}px,${ly}px) translateX(-50%)`;}
+ composer.render();
+ requestAnimationFrame(frame);
+}
+/* ---------- arranque ---------- */
+function begin(){
+ $('#intro').style.opacity=0;setTimeout(()=>$('#intro').style.display='none',900);
+ if(!started){started=true;goChapter(0);}
+}
+$('#start').style.display='inline-block';$('#intro p').textContent='Recorrido interactivo · toca el botón para empezar';
+$('#start').onclick=()=>{begin();auto=true;syncPlay();};
+camera.position.set(0,2,22);
+frame();
+setTimeout(()=>{if(!started)begin();},60000);
+window.__nefro={ST,parts,CH,goChapter,openPart,camera};
+</script>
+</body>
+</html>
