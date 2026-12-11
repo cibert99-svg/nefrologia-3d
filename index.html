@@ -199,17 +199,18 @@ const dl2=new THREE.DirectionalLight(0x5aa8ff,.9);dl2.position.set(-8,-4,-6);sce
 
 /* ---------- materiales ---------- */
 const VS=`varying vec3 vN;varying vec3 vV;varying vec2 vUv;varying vec3 vW;varying float vD;
-void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);vD=-mv.z;vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*mv;}`;
+void main(){vUv=uv;vN=normalMatrix*normal;vec4 mv=modelViewMatrix*vec4(position,1.);vV=-mv.xyz;vD=-mv.z;vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*mv;}`;
 const FS=`uniform vec3 uColor;uniform vec3 uGold;uniform float uHi,uOpacity,uPower,uPulse,uCore,uReveal,uTime,uDim;
 varying vec3 vN;varying vec3 vV;varying vec2 vUv;varying vec3 vW;varying float vD;
 void main(){
- float fr=pow(1.-abs(dot(normalize(vN),normalize(vV))),uPower);
+ float ln=length(vN),lv=length(vV);vec3 n=ln>1e-5?vN/ln:vec3(0.,0.,1.),v=lv>1e-5?vV/lv:vec3(0.,0.,1.);
+ float fr=pow(clamp(1.-abs(dot(n,v)),1e-4,1.),max(uPower,.05));
  float band=smoothstep(.9,1.,fract(vUv.x*4.-uTime*.55))*uPulse;
  float scan=pow(max(0.,1.-abs(fract(vW.y*.25-uTime*.1)-.5)*22.),2.)*.25;
  vec3 col=mix(uColor,uGold,uHi);
  float a=(uCore+fr*.9+band+scan)*uOpacity*uReveal+uHi*.06*uReveal;
  a*=uDim*smoothstep(.5,1.6,vD);
- gl_FragColor=vec4(col*(.4+fr*1.0+band*1.2+scan*.6+uHi*.35),clamp(a,0.,1.));}`;
+ gl_FragColor=vec4(max(col*(.4+fr*1.0+band*1.2+scan*.6+uHi*.35),vec3(0.)),clamp(a,0.,1.));}`;
 function holo(color,o={}){
  const m=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
  uniforms:{uColor:{value:new THREE.Color(color)},uGold:{value:new THREE.Color(C.gold)},uHi:{value:0},uOpacity:{value:o.opacity??.6},uPower:{value:o.power??2.2},uPulse:{value:o.pulse??.2},uCore:{value:o.core??.14},uReveal:{value:1},uDim:{value:1},uTime:timeU}});
@@ -772,7 +773,7 @@ function setTitle(c,i){
   if(innerWidth<=900)titleRestT=setTimeout(()=>titleEl.classList.add('rest'),4500/spd);},280/spd);}
 let focusKeys=[];
 function setFocus(keys){focusKeys=keys;for(const k in parts)parts[k].hiT=keys.includes(k)?1:0;}
-function revealStation(k){ST[k].reveal=0;}
+function revealStation(k){if(ST[k].reveal>=1&&Math.abs(controls.target.x-ST[k].x)<20)return;ST[k].reveal=0;}
 function camOf(c,spec){const o=stOrigin(c.st);const tg=new THREE.Vector3(...spec.tgt).add(o);const off=new THREE.Vector3(...spec.pos).add(o).sub(tg);let k=pf;
  if(c.w&&spec.pos===c.pos&&camera.aspect<1){if(c.wc!=null)tg.x=o.x+c.wc;const need=c.w/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect);k=Math.max(k,Math.min(need/off.length(),4));}
  return {pos:off.multiplyScalar(k).add(tg),tgt:tg};}
